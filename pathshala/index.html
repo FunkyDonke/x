@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্মার্ট পাঠশালা - অটোমেটেড</title>
+
+    <!-- ═══════════════════════════════════════════════
+         CDN DEPENDENCIES
+    ═══════════════════════════════════════════════ -->
+    <!-- Tailwind CSS with Typography Plugin -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- js/tailwind-config.js — Tailwind custom config (dark mode, fonts, animations) -->
+    <script src="js/tailwind-config.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Chart.js for Statistics Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+    <!-- ═══════════════════════════════════════════════
+         CSS FILES (feature-separated)
+    ═══════════════════════════════════════════════ -->
+    <!-- CSS Variables: accent colors, theme classes (indigo/rose/emerald/amber/sky/purple) -->
+    <link rel="stylesheet" href="css/theme-colors.css">
+
+    <!-- Mobile layout: bottom nav, responsive breakpoints, safe areas -->
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <!-- Book/Reader mode: scroll view, two-page spread, flashcard, toolbar -->
+    <link rel="stylesheet" href="css/reader-book.css">
+
+</head>
+<body class="h-screen flex flex-col text-gray-800 bg-gray-50 dark:bg-gray-950 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- ═══════════════════════════════════════════════
+         HTML BODY CONTENT (all views/modals/panels)
+         See body_clean.html for the full markup
+    ═══════════════════════════════════════════════ -->
+
+    <!-- NOTE: Paste the full content of body_clean.html here -->
+    <!-- Or serve via a backend/build tool that inlines it -->
+
+    <!-- ═══════════════════════════════════════════════
+         JAVASCRIPT FILES (load order matters)
+    ═══════════════════════════════════════════════ -->
+
+    <!-- 1. Data & Initialization
+         - DEFAULT_DATA_FILES mapping
+         - subjectsData, progressData, statsData
+         - init(), fetchDefaultData(), saveData(), resetData()
+         - normalizeChapters(), ensureContentStructure()
+         - parseAndImportData() — shared parser for fetch & UI import -->
+    <script src="js/data-init.js"></script>
+
+    <!-- 2. Navigation & Rendering
+         - hideAllViews(), goHome(), selectClass(), showSubjects()
+         - renderClassCards(), renderSubjects(), renderSubjectSection()
+         - openReader(), renderChapters(), createChapterNode()
+         - Drag & Drop: handleSubjectDrop(), handleChapDrop() -->
+    <script src="js/navigation-render.js"></script>
+
+    <!-- 3. Reader & Content Tabs
+         - switchTab() — text / pdf / video / qna / aichat tabs
+         - loadChapterContent(), renderTextContent(), applyFontSize()
+         - Book mode: splitContentIntoPages(), renderBookPage()
+         - PDF tab: loadPDF(), renderPDFList()
+         - Q&A tab: renderQnA(), renderFlashcards(), loadQnA() -->
+    <script src="js/reader-content.js"></script>
+
+    <!-- 4. Import / Export
+         - openImportModal(), importFromFile(), importFromText()
+         - exportSubject(), exportAll(), downloadJSON()
+         - Edit content modal: openEditContentModal(), saveEditedContent() -->
+    <script src="js/import-export.js"></script>
+
+    <!-- 5. Statistics & Charts (Chart.js)
+         - renderStatsView(), renderProgressChart()
+         - renderMonthlyChart(), renderHeatmap()
+         - updateProgress(), calcSubjectProgress() -->
+    <script src="js/statistics-charts.js"></script>
+
+    <!-- 6. Color Theme System
+         - COLOR_THEMES list
+         - applyColorTheme(), loadSavedTheme()
+         - applyFontSize(), applyLineHeight() -->
+    <script src="js/theme.js"></script>
+
+    <!-- 7. MCQ Quiz Generator
+         - mcqQuestions, mcqScore state
+         - openQnaMCQPanel(), generateMCQFromQna()
+         - renderInlineMCQ(), startInlineMCQTest()
+         - selectInlineMCQ(), renderQnaMCQHistory()
+         - saveQuizToHistory(), openTimedQuiz() -->
+    <script src="js/mcq.js"></script>
+
+    <!-- 8. Mobile Navigation
+         - mobNavSubjects(), mobNavStats(), mobNavSettings()
+         - mobReaderTabActive(), _setMobNavActive()
+         - updateMobileNav(), _syncMobNavBars()
+         - Settings panel: openSettings(), applySettings()
+         - Font/theme/layout controls -->
+    <script src="js/mobile-nav.js"></script>
+
+    <!-- 9. API Key Manager
+         - loadApiKeys(), saveApiKeys()
+         - getAIApiKey(), getActiveKeyId(), setActiveKeyId()
+         - openApiKeyManager(), renderApiKeyManager()
+         - addApiKey(), deleteApiKey(), switchApiKey()
+         - editApiKey(), toggleKeyVisibility() -->
+    <script src="js/api-key-manager.js"></script>
+
+    <!-- 10. AI Chat (Gemini + Groq multi-provider)
+         - AI_PROVIDERS catalogue (gemini, groq)
+         - initAIChat(), selectAIProvider(), populateModelSelector()
+         - sendAIMessage(), sendMAMessage() — single & multi-agent
+         - buildAIPayload(), setAIMode(), updateAIModeUI()
+         - Conversation history: saveCurrentConversation(), loadConversation()
+         - renderConversationsList(), newAIChat(), deleteConversation()
+         - addAIMessage(), addAITypingIndicator(), _renderMessage()
+         - Source editor: openSourceEditor(), applySourceEdit() -->
+    <script src="js/ai-chat.js"></script>
+
+</body>
+</html>

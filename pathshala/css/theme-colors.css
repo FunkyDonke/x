@@ -1,0 +1,27 @@
+        /* ===== CUSTOM THEME SYSTEM ===== */
+        :root {
+            --accent: #4f46e5;
+            --accent-light: #eef2ff;
+            --accent-dark: #4338ca;
+            --accent-text: #4f46e5;
+        }
+        .theme-indigo  { --accent:#4f46e5; --accent-light:#eef2ff; --accent-dark:#4338ca; --accent-text:#4f46e5; }
+        .theme-rose    { --accent:#e11d48; --accent-light:#fff1f2; --accent-dark:#be123c; --accent-text:#e11d48; }
+        .theme-emerald { --accent:#059669; --accent-light:#ecfdf5; --accent-dark:#047857; --accent-text:#059669; }
+        .theme-amber   { --accent:#d97706; --accent-light:#fffbeb; --accent-dark:#b45309; --accent-text:#d97706; }
+        .theme-sky     { --accent:#0284c7; --accent-light:#e0f2fe; --accent-dark:#0369a1; --accent-text:#0284c7; }
+        .theme-purple  { --accent:#7c3aed; --accent-light:#f5f3ff; --accent-dark:#6d28d9; --accent-text:#7c3aed; }
+        .tab-active { border-bottom-color: var(--accent) !important; color: var(--accent) !important; }
+        .dark .tab-active { border-bottom-color: var(--accent) !important; color: var(--accent) !important; }
+        .compact-tab-btn.tab-active { color: #eef2ff !important; background-color: var(--accent) !important; border: 1.5px solid var(--accent) !important; border-bottom: none !important; border-radius: 8px 8px 0 0 !important; }
+        /* MCQ Modal */
+        #modal-mcq .mcq-option { cursor:pointer; transition: all 0.2s; border:2px solid transparent; }
+        #modal-mcq .mcq-option:hover { border-color: var(--accent); }
+        #modal-mcq .mcq-option.correct { background:#16a34a !important; border-color:#15803d !important; color:#ffffff !important; }
+        #modal-mcq .mcq-option.wrong   { background:#dc2626 !important; border-color:#b91c1c !important; color:#ffffff !important; }
+        .dark #modal-mcq .mcq-option.correct { background:#15803d !important; border-color:#4ade80 !important; color:#ffffff !important; }
+        .dark #modal-mcq .mcq-option.wrong   { background:#b91c1c !important; border-color:#f87171 !important; color:#ffffff !important; }
+        .mcq-option.correct { background:#16a34a !important; border-color:#15803d !important; color:#ffffff !important; }
+        .mcq-option.wrong   { background:#dc2626 !important; border-color:#b91c1c !important; color:#ffffff !important; }
+        .dark .mcq-option.correct { background:#15803d !important; border-color:#4ade80 !important; color:#ffffff !important; }
+        .dark .mcq-option.wrong   { background:#b91c1c !important; border-color:#f87171 !important; color:#ffffff !important; }

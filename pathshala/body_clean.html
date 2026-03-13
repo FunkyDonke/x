@@ -1,0 +1,1694 @@
+<body class="h-screen flex flex-col text-gray-800 bg-gray-50 dark:bg-gray-950 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- Auto Import Loading Overlay -->
+    <div id="auto-import-overlay" class="hidden fixed inset-0 bg-white dark:bg-gray-900 flex flex-col items-center justify-center">
+        <i data-lucide="loader-2" class="animate-spin h-10 w-10 text-indigo-600 mb-4"></i>
+        <h2 class="text-xl font-bold dark:text-white">ডাটাবেস তৈরি হচ্ছে...</h2>
+        <p class="text-gray-500 text-sm mt-2">ফাইল ফেচিং ও প্রসেসিং চলছে</p>
+    </div>
+
+    <!-- Navbar -->
+    <input type="file" id="restore-file-input" class="hidden" accept=".json" onchange="importBackup(this)">
+
+    <!-- Main Content -->
+    <main id="main-container" class="flex-grow w-full overflow-hidden relative">
+        <div class="h-full w-full overflow-y-auto custom-scrollbar"> 
+            <div class="w-full h-full flex flex-col">
+            
+                <!-- VIEW 1: Class Selection -->
+                <div id="view-classes" class="fade-in py-10 px-4 flex-grow flex flex-col justify-center">
+                    <div class="text-center mb-10">
+                        <h1 class="text-4xl md:text-6xl font-bold mb-4 text-gray-900 dark:text-white">আপনার <span class="gradient-text">শ্রেণী</span> নির্বাচন করুন</h1>
+                        <p class="text-lg text-gray-600 dark:text-gray-400">ডিজিটাল পাঠ্যবই এবং নোট ম্যানেজমেন্ট সিস্টেম (অটোমেটেড)</p>
+                    </div>
+                    <div id="row-junior" class="flex flex-wrap justify-center gap-6 mb-8"></div>
+                    <div id="row-senior" class="flex flex-wrap justify-center gap-6"></div>
+                </div>
+
+                <!-- VIEW 2: Subject Selection -->
+                <div id="view-subjects" class="hidden fade-in pb-24 lg:pb-20 relative px-3 lg:px-6">
+                     <!-- Bulk Action Bar -->
+                    <div id="bulk-action-bar-subjects" class="hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700 rounded-full px-6 py-3 flex items-center gap-4 animate-bounce-in">
+                        <span class="text-sm font-bold text-gray-700 dark:text-white"><span id="selected-count-subs">0</span> টি নির্বাচিত</span>
+                        <div class="h-4 w-px bg-gray-300 dark:bg-gray-600"></div>
+                        <button onclick="bulkToggleVisibilitySubjects()" class="text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="হাইড/শো (ঐচ্ছিক)"><i data-lucide="eye" class="h-5 w-5"></i></button>
+                        <button onclick="bulkDeleteSubjects()" class="text-red-500 hover:text-red-700 transition" title="ডিলিট"><i data-lucide="trash-2" class="h-5 w-5"></i></button>
+                        <button onclick="clearSelection()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"><i data-lucide="x" class="h-5 w-5"></i></button>
+                    </div>
+
+                    <!-- Sticky Header -->
+                    <div class="sticky top-0 z-30 bg-gray-50/95 dark:bg-gray-950/95 pt-3 pb-3 mb-4 border-b border-gray-200 dark:border-gray-800 shadow-sm transition-colors backdrop-blur-md">
+                        <div class="flex flex-row justify-between items-center gap-1.5 min-w-0">
+                            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                <button onclick="goHome()" class="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition">
+                                    <i data-lucide="arrow-left" class="h-5 w-5"></i>
+                                </button>
+                                <div class="min-w-0">
+                                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white truncate"><span id="selected-class-name" class="text-indigo-600 dark:text-indigo-400"></span></h2>
+                                    <p class="text-[10px] text-gray-500 truncate">বিষয় নির্বাচন করুন</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <div id="group-selector-container" class="hidden">
+                                    <select id="group-select" onchange="updateGroup()" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                        <option value="science">বিজ্ঞান (Science)</option>
+                                        <option value="arts">মানবিক (Arts)</option>
+                                        <option value="commerce">ব্যবসায় শিক্ষা (Commerce)</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <label class="flex items-center cursor-pointer select-none bg-white dark:bg-gray-800 px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700">
+                                        <span class="text-[10px] font-medium mr-1.5 whitespace-nowrap">ঐচ্ছিক বিষয়</span>
+                                        <input type="checkbox" id="toggle-optional" class="accent-indigo-600 w-3.5 h-3.5" onchange="toggleOptionalSubjects()">
+                                    </label>
+                                    <button id="btn-edit-mode" onclick="toggleEditMode()" class="flex items-center gap-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 px-2.5 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">
+                                        <i data-lucide="edit-3" class="h-3.5 w-3.5"></i> এডিট
+                                    </button>
+                                    <div class="relative flex-shrink-0" id="add-btn-wrapper" style="z-index:2">
+                                         <button onclick="toggleAddMenu()" class="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">
+                                            <i data-lucide="plus" class="h-3.5 w-3.5"></i> যুক্ত করুন
+                                        </button>
+                                        <div id="add-menu-panel" class="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden" style="position:fixed;z-index:99998;display:none">
+                                            <button onclick="closeAddMenu();openAddSubjectModal();" class="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm flex items-center gap-2"><i data-lucide="plus-circle" class="h-4 w-4"></i> ম্যানুয়াল যোগ</button>
+                                            <button onclick="closeAddMenu();openBulkImportSubjectModal();" class="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm border-t border-gray-100 dark:border-gray-700 flex items-center gap-2"><i data-lucide="list-plus" class="h-4 w-4"></i> বাল্ক ইম্পোর্ট</button>
+                                            <button onclick="closeAddMenu();exportClassData();" class="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm border-t border-gray-100 dark:border-gray-700 flex items-center gap-2 text-indigo-600"><i data-lucide="download" class="h-4 w-4"></i> বাল্ক এক্সপোর্ট</button>
+                                        </div>
+                                    </div>
+                                    <!-- Tools button for subjects page -->
+                                    <div class="relative flex-shrink-0" id="tools-menu-wrapper-subjects" style="z-index:3">
+                                        <button onclick="toggleToolsMenuSubjects()" title="টুলস মেনু"
+                                            class="flex items-center gap-1.5 p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" style="isolation:isolate">
+                                            <i data-lucide="settings-2" class="h-5 w-5" style="pointer-events:none"></i>
+                                        </button>
+                                        <div id="tools-menu-panel-subjects" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden min-w-[190px]" style="position:fixed;z-index:99999;display:none">
+                                            <div class="flex flex-col py-1">
+                                                <button onclick="closeToolsMenuSubjects();document.getElementById('restore-file-input').click();" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-green-600 dark:text-green-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                                    <i data-lucide="upload-cloud" class="h-4 w-4"></i> রিস্টোর ডাটা
+                                                </button>
+                                                <button onclick="closeToolsMenuSubjects();confirmReset();" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                                    <i data-lucide="rotate-ccw" class="h-4 w-4"></i> রিসেট
+                                                </button>
+                                                <button onclick="closeToolsMenuSubjects();exportData();" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                                    <i data-lucide="download" class="h-4 w-4"></i> ব্যাকআপ
+                                                </button>
+                                                <button onclick="closeToolsMenuSubjects();openStatsModal();" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-purple-600 dark:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                                    <i data-lucide="bar-chart-3" class="h-4 w-4"></i> পরিসংখ্যান
+                                                </button>
+                                                <div class="border-t border-gray-100 dark:border-gray-700 my-1"></div>
+                                                <button onclick="closeToolsMenuSubjects();toggleTheme();" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                                    <i data-lucide="moon" class="h-4 w-4"></i> থিম পরিবর্তন
+                                                </button>
+                                                <div class="border-t border-gray-100 dark:border-gray-700 my-1"></div>
+                                                <div class="px-4 py-3">
+                                                    <div class="flex items-center justify-between mb-2">
+                                                        <div class="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
+                                                            <i data-lucide="type" class="h-4 w-4"></i>
+                                                            <span>ফন্ট সাইজ</span>
+                                                        </div>
+                                                        <span id="font-size-label-sub" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded-full">100%</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="text-xs text-gray-400 select-none font-bold" style="font-size:10px">A</span>
+                                                        <input type="range" id="font-size-slider-sub" min="10" max="200" step="1" value="100"
+                                                            oninput="applyFontSize(this.value)"
+                                                            class="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-indigo-600">
+                                                        <span class="text-sm text-gray-400 select-none font-bold">A</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="subject-content" class="min-h-[50vh]"></div>
+                </div>
+
+                <!-- VIEW 3: Reader View -->
+                                <div id="view-reader" class="hidden h-full flex flex-col relative pt-0 lg:pt-4 pl-0 lg:pl-6 pr-0 lg:pr-6 pb-0">
+                     <!-- Bulk Action Bar -->
+                    <div id="bulk-action-bar-chapters" class="hidden absolute bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700 rounded-full px-6 py-3 flex items-center gap-4 animate-bounce-in">
+                        <span class="text-sm font-bold text-gray-700 dark:text-white"><span id="selected-count-chaps">0</span> টি নির্বাচিত</span>
+                         <div class="h-4 w-px bg-gray-300 dark:bg-gray-600"></div>
+                        <button onclick="bulkDeleteChapters()" class="text-red-500 hover:text-red-700 transition" title="ডিলিট"><i data-lucide="trash-2" class="h-5 w-5"></i></button>
+                        <button onclick="clearSelection()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"><i data-lucide="x" class="h-5 w-5"></i></button>
+                    </div>
+
+                    <!-- Mobile Sidebar Overlay -->
+                    <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/60 z-40 lg:hidden" onclick="toggleSidebar()"></div>
+
+                    <div id="reader-panels" class="flex gap-0 lg:gap-6 h-full overflow-hidden">
+                        <!-- Sidebar: pl-0 so its LEFT edge touches the page padding edge -->
+                        <div id="reader-sidebar" class="fixed lg:relative top-0 left-0 h-full w-80 lg:w-80 flex-shrink-0 flex-col z-50 lg:z-auto bg-white dark:bg-gray-900 shadow-2xl lg:shadow-none lg:rounded-2xl overflow-hidden transition-all duration-300 -translate-x-full lg:translate-x-0 lg:flex">
+                            <!-- Inner border — clipped by overflow-hidden when w-0, never flashes -->
+                            <div class="h-full flex flex-col border-r lg:border border-gray-100 dark:border-gray-800 lg:rounded-2xl overflow-hidden">
+                            <div class="p-4 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
+                                <button onclick="showSubjects()" class="text-gray-500 hover:text-indigo-600 transition"><i data-lucide="arrow-left" class="h-5 w-5"></i></button>
+                                <span class="font-bold text-gray-700 dark:text-gray-200 truncate mx-2">সূচিপত্র</span>
+                                <div class="flex gap-1 flex-shrink-0">
+                                    <button onclick="toggleSidebar()" class="lg:hidden p-1.5 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 rounded" title="বন্ধ করুন"><i data-lucide="x" class="h-4 w-4"></i></button>
+                                    <button onclick="exportChapterData()" title="Export List" class="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded"><i data-lucide="download" class="h-4 w-4"></i></button>
+                                    <button onclick="openBulkImportSubjectModal(true)" title="Import List" class="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded"><i data-lucide="file-text" class="h-4 w-4"></i></button>
+                                    <button id="btn-edit-mode-reader" onclick="toggleEditMode()" title="Edit" class="p-1.5 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"><i data-lucide="edit-3" class="h-4 w-4"></i></button>
+                                    <button onclick="openAddChapterModal()" title="Add" class="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"><i data-lucide="plus" class="h-4 w-4"></i></button>
+                                </div>
+                            </div>
+                            <div id="chapter-list" class="flex-grow overflow-y-auto p-2 custom-scrollbar" style="scroll-behavior: auto;"></div>
+                            <div id="empty-chapters-msg" class="hidden p-8 text-center text-sm text-gray-400">কোন অধ্যায় নেই।</div>
+                            </div><!-- end inner border wrapper -->
+                        </div>
+
+                        <!-- Content Area (Reader Features) - Full Width Responsive -->
+                        <div id="reader-content-area" class="flex-grow h-full w-full bg-white dark:bg-gray-900 lg:rounded-2xl shadow-sm lg:border lg:border-gray-100 lg:dark:border-gray-800 flex flex-col relative" style="overflow:hidden">
+
+                                <!-- Compact Tab Bar — always visible -->
+                                <div id="compact-tab-bar" class="flex items-center justify-between bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 px-2 py-0 flex-shrink-0">
+                                    <div class="flex items-center overflow-x-auto" style="scrollbar-width:none">
+                                        <button onclick="showSubjects()" class="flex-shrink-0 p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg mr-1" title="বিষয় তালিকায়">
+                                            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                                        </button>
+                                        <button onclick="toggleSidebar()" class="flex-shrink-0 p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg mr-2" title="সূচিপত্র">
+                                            <i data-lucide="panel-left" class="h-4 w-4"></i>
+                                        </button>
+                                        <button onclick="switchTab('text')" id="compact-tab-btn-text" class="compact-tab-btn flex-shrink-0 px-3 py-2 text-xs font-medium text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 flex items-center gap-1.5 whitespace-nowrap rounded-lg transition">
+                                            <i data-lucide="file-text" class="h-3.5 w-3.5 flex-shrink-0"></i>
+                                            <span class="hidden sm:inline">ডিজিটাল পাঠ</span>
+                                        </button>
+                                        <button onclick="switchTab('pdf')" id="compact-tab-btn-pdf" class="compact-tab-btn flex-shrink-0 px-3 py-2 text-xs font-medium text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 flex items-center gap-1.5 whitespace-nowrap rounded-lg transition">
+                                            <i data-lucide="file" class="h-3.5 w-3.5 flex-shrink-0"></i>
+                                            <span class="hidden sm:inline">মূল বই</span>
+                                        </button>
+                                        <button onclick="switchTab('video')" id="compact-tab-btn-video" class="compact-tab-btn flex-shrink-0 px-3 py-2 text-xs font-medium text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 flex items-center gap-1.5 whitespace-nowrap rounded-lg transition">
+                                            <i data-lucide="youtube" class="h-3.5 w-3.5 flex-shrink-0"></i>
+                                            <span class="hidden sm:inline">টিউটোরিয়াল</span>
+                                        </button>
+                                        <button onclick="switchTab('qna')" id="compact-tab-btn-qna" class="compact-tab-btn flex-shrink-0 px-3 py-2 text-xs font-medium text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 flex items-center gap-1.5 whitespace-nowrap rounded-lg transition">
+                                            <i data-lucide="help-circle" class="h-3.5 w-3.5 flex-shrink-0"></i>
+                                            <span class="hidden sm:inline">প্রশ্ন ও উত্তর</span>
+                                        </button>
+                                        <button onclick="switchTab('aichat')" id="compact-tab-btn-aichat" class="compact-tab-btn flex-shrink-0 px-3 py-2 text-xs font-medium text-gray-500 hover:text-purple-600 dark:text-gray-400 dark:hover:text-purple-400 flex items-center gap-1.5 whitespace-nowrap rounded-lg transition">
+                                            <i data-lucide="bot" class="h-3.5 w-3.5 flex-shrink-0"></i>
+                                            <span class="hidden sm:inline">AI টিউটর</span>
+                                        </button>
+                                    </div>
+                                    <div class="flex-shrink-0 pl-2 border-l border-gray-100 dark:border-gray-800">
+                                        <button onclick="toggleToolsMenu()" id="compact-tools-btn" title="টুলস" class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                                            <i data-lucide="settings-2" class="h-4 w-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Tools menu panel (moved to body by JS) -->
+                                <div id="tools-menu-panel" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden min-w-[200px]" style="position:fixed;z-index:99999;display:none">
+                                <div class="flex flex-col py-0.5 overflow-y-auto" style="max-height:min(92vh, 600px);scrollbar-width:thin">
+                                    <!-- Split Mode Toggle -->
+                                    
+                                    <div class="border-t border-gray-100 dark:border-gray-700 my-0.5"></div>
+                                    <!-- Tab actions (shown contextually) -->
+                                    <div id="tools-tab-actions-text" style="display:none;flex-direction:column">
+                                        <div class="px-3 py-0.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">ডিজিটাল পাঠ</div>
+                                        <button onclick="closeToolsMenu();openAddTextLinkModal();" class="flex items-center gap-2 px-3 py-2 text-xs text-purple-600 dark:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                            <i data-lucide="cloud" class="h-3.5 w-3.5 flex-shrink-0"></i> ক্লাউড লিংক
+                                        </button>
+                                        <label class="cursor-pointer flex items-center gap-2 px-3 py-2 text-xs text-indigo-600 dark:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                            <i data-lucide="upload" class="h-3.5 w-3.5 flex-shrink-0"></i> ফাইল আপলোড
+                                            <input type="file" class="hidden" accept=".txt,.md" onchange="closeToolsMenu();loadLocalTextFile(this)">
+                                        </label>
+                                        <button onclick="closeToolsMenu();openEditContentModal('text');" class="flex items-center gap-2 px-3 py-2 text-xs text-indigo-600 dark:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                            <i data-lucide="edit" class="h-3.5 w-3.5 flex-shrink-0"></i> এডিট
+                                        </button>
+                                        <div class="border-t border-gray-100 dark:border-gray-700 my-0.5"></div>
+                                    </div>
+                                    <div id="tools-tab-actions-pdf" style="display:none;flex-direction:column">
+                                        <div class="px-3 py-0.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">মূল বই (PDF)</div>
+                                        <label class="cursor-pointer flex items-center gap-2 px-3 py-2 text-xs text-indigo-600 dark:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                            <i data-lucide="folder-open" class="h-3.5 w-3.5 flex-shrink-0"></i> Local PDF
+                                            <input type="file" class="hidden" accept="application/pdf" onchange="closeToolsMenu();loadLocalPdfFile(this)">
+                                        </label>
+                                        <button onclick="closeToolsMenu();openEditContentModal('pdf');" class="flex items-center gap-2 px-3 py-2 text-xs text-indigo-600 dark:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                            <i data-lucide="settings" class="h-3.5 w-3.5 flex-shrink-0"></i> ম্যানেজ
+                                        </button>
+                                        <div class="border-t border-gray-100 dark:border-gray-700 my-0.5"></div>
+                                    </div>
+                                    <div id="tools-tab-actions-qna" style="display:none;flex-direction:column">
+                                        <div class="px-3 py-0.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">প্রশ্ন ও উত্তর</div>
+                                        <div class="flex items-center gap-2 px-3 py-1.5">
+                                            <div class="bg-gray-200 dark:bg-gray-700 rounded-lg p-0.5 flex">
+                                                <button onclick="toggleQnaView('list')" id="tools-btn-qna-list" class="px-2 py-0.5 text-xs rounded-md bg-white dark:bg-gray-600 text-gray-800 dark:text-white font-medium shadow-sm transition">List</button>
+                                                <button onclick="toggleQnaView('card')" id="tools-btn-qna-card" class="px-2 py-0.5 text-xs rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-700 transition">Flash</button>
+                                            </div>
+                                        </div>
+                                        <button onclick="closeToolsMenu();openEditContentModal('qna');" class="flex items-center gap-2 px-3 py-2 text-xs text-indigo-600 dark:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                            <i data-lucide="plus-circle" class="h-3.5 w-3.5 flex-shrink-0"></i> প্রশ্ন যুক্ত করুন
+                                        </button>
+                                        <div class="border-t border-gray-100 dark:border-gray-700 my-0.5"></div>
+                                        <button onclick="closeToolsMenu();openQnaMCQPanel();" class="flex items-center gap-2 px-3 py-2 text-xs text-green-600 dark:text-green-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                            <i data-lucide="file-down" class="h-3.5 w-3.5 flex-shrink-0"></i> MCQ ইমপোর্ট করুন
+                                        </button>
+                                        <div class="border-t border-gray-100 dark:border-gray-700 my-0.5"></div>
+                                    </div>
+                                    <!-- System -->
+                                    <button onclick="closeToolsMenu();document.getElementById('restore-file-input').click();" class="flex items-center gap-2 px-3 py-2 text-xs text-green-600 dark:text-green-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                        <i data-lucide="upload-cloud" class="h-3.5 w-3.5 flex-shrink-0"></i> রিস্টোর ডাটা
+                                    </button>
+                                    <button onclick="closeToolsMenu();confirmReset();" class="flex items-center gap-2 px-3 py-2 text-xs text-red-500 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                        <i data-lucide="rotate-ccw" class="h-3.5 w-3.5 flex-shrink-0"></i> রিসেট
+                                    </button>
+                                    <button onclick="closeToolsMenu();exportData();" class="flex items-center gap-2 px-3 py-2 text-xs text-indigo-600 dark:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                        <i data-lucide="download" class="h-3.5 w-3.5 flex-shrink-0"></i> ব্যাকআপ
+                                    </button>
+                                    <button onclick="closeToolsMenu();openStatsModal();" class="flex items-center gap-2 px-3 py-2 text-xs text-purple-600 dark:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                        <i data-lucide="bar-chart-3" class="h-3.5 w-3.5 flex-shrink-0"></i> পরিসংখ্যান
+                                    </button>
+                                    <div class="border-t border-gray-100 dark:border-gray-700 my-0.5"></div>
+                                    <button onclick="closeToolsMenu();toggleTheme();" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                        <i data-lucide="moon" id="theme-icon" class="h-3.5 w-3.5 flex-shrink-0"></i> লাইট/ডার্ক
+                                    </button>
+                                    <button onclick="closeToolsMenu();openThemePicker();" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition w-full text-left">
+                                        <i data-lucide="palette" class="h-3.5 w-3.5 flex-shrink-0"></i> রঙ থিম
+                                    </button>
+                                    <div class="border-t border-gray-100 dark:border-gray-700 my-0.5"></div>
+                                    <div class="px-3 py-2">
+                                        <div class="flex items-center justify-between mb-1.5">
+                                            <div class="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+                                                <i data-lucide="type" class="h-3.5 w-3.5"></i>
+                                                <span>ফন্ট সাইজ</span>
+                                            </div>
+                                            <span id="font-size-label" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.5 rounded-full">100%</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-gray-400 select-none font-bold" style="font-size:9px">A</span>
+                                            <input type="range" id="font-size-slider" min="10" max="200" step="1" value="100"
+                                                oninput="applyFontSize(this.value)"
+                                                class="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-indigo-600">
+                                            <span class="text-xs text-gray-400 select-none font-bold">A</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div><!-- end tools-menu-panel -->
+
+                                <!-- Content Body -->
+                            <!-- Content Body -->
+                            <div id="content-body" class="flex-grow overflow-y-auto p-0 relative bg-white dark:bg-gray-900 custom-scrollbar" style="scroll-behavior: auto;">
+                                
+                                <!-- Empty State -->
+                                <div id="content-empty" class="flex flex-col items-center justify-center h-full text-gray-400 p-8 text-center">
+                                    <i data-lucide="book-open" class="h-16 w-16 mb-4 opacity-20"></i>
+                                    <p>বাম পাশের তালিকা থেকে একটি অধ্যায় নির্বাচন করুন।</p>
+                                </div>
+
+                                <!-- Tab: Text (Digital) -->
+                                <div id="tab-content-text" class="hidden flex flex-col min-h-full" style="position:relative">
+
+                                    <div id="loading-indicator" class="hidden flex justify-center items-center py-10">
+                                        <i data-lucide="loader-2" class="animate-spin h-8 w-8 text-indigo-600"></i>
+                                    </div>
+
+                                    <!-- Scroll mode view (default) -->
+                                    <div id="reader-scroll-view">
+                                        <div id="render-markdown" class="prose dark:prose-invert max-w-none p-6 md:p-10" style="font-size: var(--reader-font-size, 1rem); line-height: var(--reader-line-height, 1.8);"></div>
+                                    </div>
+
+                                    <div id="empty-text-msg" class="hidden flex-grow flex flex-col items-center justify-center text-gray-400">
+                                        <i data-lucide="file-text" class="h-10 w-10 mb-2 opacity-30"></i>
+                                        <p>কোন টেক্সট নেই</p>
+                                    </div>
+
+                                    <!-- Split mode overlay -->
+                                    <div id="book-mode-wrapper">
+                                        <div id="book-spread">
+                                            <div class="book-page left-page" id="book-left-page">
+                                                <div class="book-page-content-area" id="book-left-content-area">
+                                                    <div id="book-left-content" class="prose dark:prose-invert max-w-none"></div>
+                                                </div>
+                                                <div class="book-page-num" id="book-left-num"></div>
+                                            </div>
+                                            <div class="book-page right-page" id="book-right-page">
+                                                <div class="book-page-content-area" id="book-right-content-area">
+                                                    <div id="book-right-content" class="prose dark:prose-invert max-w-none"></div>
+                                                </div>
+                                                <div class="book-page-num" id="book-right-num"></div>
+                                            </div>
+                                        </div>
+                                        <div id="book-measure-probe" style="position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;z-index:-1;overflow:visible;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Tab: PDF (Advanced Multi-Doc) -->
+                                <div id="tab-content-pdf" class="hidden h-full flex flex-row" style="overflow:hidden">
+                                    <!-- PDF Sidebar List -->
+                                    <div id="pdf-sidebar" class="w-48 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 hidden flex-col">
+                                        <div class="p-3 border-b border-gray-200 dark:border-gray-700 font-bold text-xs text-gray-500">RESOURCES</div>
+                                        <div id="pdf-list-container" class="flex-grow overflow-y-auto"></div>
+                                        <button onclick="openEditContentModal('pdf')" class="p-3 text-indigo-600 text-xs font-bold border-t border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center gap-1">
+                                            <i data-lucide="plus-circle" class="h-3 w-3"></i> ম্যানেজ করুন
+                                        </button>
+                                    </div>
+
+                                    <div class="flex-grow flex flex-col h-full relative">
+                                        <!-- Floating sidebar toggle button -->
+                                        <button id="toggle-pdf-sidebar"
+                                            title="PDF তালিকা দেখান/লুকান"
+                                            style="position:absolute;bottom:8px;left:8px;z-index:10"
+                                            class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow text-gray-600 dark:text-gray-300 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                                            <i data-lucide="panel-left" class="h-3.5 w-3.5"></i>
+                                        </button>
+
+                                        <iframe id="pdf-frame" class="w-full flex-grow border-none" src=""></iframe>
+                                        <div id="empty-pdf-msg" class="hidden flex-grow flex flex-col items-center justify-center text-gray-400">
+                                            <i data-lucide="file-question" class="h-10 w-10 mb-2 opacity-30"></i>
+                                            <p>কোন PDF নির্বাচন করা হয়নি</p>
+                                            <button onclick="openEditContentModal('pdf')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded text-sm">নতুন PDF যুক্ত করুন</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tab: Video (Advanced YouTube) -->
+                                <div id="tab-content-video" class="hidden h-full flex-col" style="min-height:0;overflow:hidden">
+                                    <iframe id="youtube-tab-iframe"
+                        style="width:100%;height:100%;border:none;display:block;flex:1"
+                        src="youtube-player.html"
+                        sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals allow-popups-to-escape-sandbox"
+                    ></iframe>
+                          )}
+
+                          {currentVideoData?.provider === 'local' &amp;&amp; (
+                              <video 
+                                  ref={localVideoRef}
+                                  src={currentVideoData.type === 'local_playlist' ? currentVideoData.videoObjects[currentPlaylistIndex]?.blobUrl : currentVideoData.blobUrl} 
+                                  className=&quot;w-full h-full object-contain absolute inset-0 z-0 outline-none&quot; 
+                                  controls
+                                  autoPlay
+                                  onLoadedMetadata={(e) => {
+                                      const vidId = currentVideoData.type === 'local_playlist' ? currentVideoData.videoObjects[currentPlaylistIndex].id : currentVideoData.id;
+                                      const times = JSON.parse(localStorage.getItem(lsKey('Times')) || '{}');
+                                      if (times[vidId] &amp;&amp; times[vidId] > 0) {
+                                          e.target.currentTime = times[vidId];
+                                      }
+                                  }}
+                                  onEnded={() => {
+                                      if (currentVideoData.type === 'local_playlist' &amp;&amp; currentPlaylistIndex < currentVideoData.videoObjects.length - 1) {
+                                          const nextIdx = currentPlaylistIndex + 1;
+                                          setCurrentPlaylistIndex(nextIdx);
+                                          
+                                          const indexes = JSON.parse(localStorage.getItem(lsKey('PlaylistIndexes')) || '{}');
+                                          indexes[currentVideoData.id] = nextIdx;
+                                          localStorage.setItem(lsKey('PlaylistIndexes'), JSON.stringify(indexes));
+                                      }
+                                  }}
+                                  onTimeUpdate={(e) => {
+                                      const time = Math.floor(e.target.currentTime);
+                                      const duration = Math.floor(e.target.duration);
+                                      const vidId = currentVideoData.type === 'local_playlist' ? currentVideoData.videoObjects[currentPlaylistIndex].id : currentVideoData.id;
+                                      
+                                      setProgressData(prev => ({
+                                          times: { ...prev.times, [vidId]: time },
+                                          durations: { ...prev.durations, [vidId]: duration }
+                                      }));
+
+                                      const storedTimes = JSON.parse(localStorage.getItem(lsKey('Times')) || '{}');
+                                      const storedDurations = JSON.parse(localStorage.getItem(lsKey('Durations')) || '{}');
+                                      storedTimes[vidId] = time;
+                                      storedDurations[vidId] = duration;
+                                      localStorage.setItem(lsKey('Times'), JSON.stringify(storedTimes));
+                                      localStorage.setItem(lsKey('Durations'), JSON.stringify(storedDurations));
+                                  }}
+                              ></video>
+                          )}
+
+                          {currentVideoData?.provider === 'external' &amp;&amp; (
+                              <div className=&quot;absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#121212] text-white&quot;>
+                                  <i className=&quot;fas fa-external-link-alt text-4xl text-red-500 mb-4&quot;></i>
+                                  <h2 className=&quot;text-xl font-bold mb-2&quot;>গুগল ফটোজের ভিডিওটি পপ-আপ উইন্ডোতে চলছে</h2>
+                                  <p className=&quot;text-gray-400 text-sm mb-6 text-center px-4&quot;>ব্রাউজারের সিকিউরিটি রুলসের কারণে এটি নতুন উইন্ডোতে ওপেন হয়েছে।</p>
+                                  <div className=&quot;flex gap-4&quot;>
+                                      <button 
+                                          onClick={() => {
+                                              // উইন্ডোটি রানিং থাকলে সামনে আনবে, কেটে দিলে আবার ওপেন করবে
+                                              if (popupWindowRef.current &amp;&amp; !popupWindowRef.current.closed) {
+                                                  popupWindowRef.current.focus();
+                                              } else {
+                                                  playVideo(currentVideoData);
+                                              }
+                                          }} 
+                                          className=&quot;bg-white/10 hover:bg-white/20 text-white px-6 py-2.5 rounded-full font-bold transition flex items-center&quot;
+                                      >
+                                          <i className=&quot;fas fa-window-restore mr-2&quot;></i> সামনে আনুন
+                                      </button>
+                                      <button 
+                                          onClick={() => playVideo(currentVideoData)} 
+                                          className=&quot;bg-red-600 hover:bg-red-500 text-white px-6 py-2.5 rounded-full font-bold transition flex items-center&quot;
+                                      >
+                                          <i className=&quot;fas fa-redo mr-2&quot;></i> আবার খুলুন
+                                      </button>
+                                  </div>
+                              </div>
+                          )}
+                        </div>
+
+                        {isTheaterMode &amp;&amp; !isMiniplayer &amp;&amp; (
+                            <button onClick={() => setIsTheaterMode(false)} className=&quot;absolute bottom-[70px] right-6 z-50 bg-black/80 hover:bg-black text-white px-5 py-2.5 rounded-md flex items-center gap-2 transition-all backdrop-blur-sm border border-white/20 opacity-0 group-hover:opacity-100 shadow-xl font-medium text-sm&quot;>
+                                <i className=&quot;fas fa-compress&quot;></i> সাধারণ ভিউ
+                            </button>
+                        )}
+                      </div>
+
+                      {isMiniplayer &amp;&amp; (
+                        <>
+                          <div className=&quot;absolute -top-2 left-2 right-2 h-4 cursor-n-resize z-20&quot; onMouseDown={(e) => handleResizeStart(e, 'n')} onTouchStart={(e) => handleResizeStart(e, 'n')} />
+                          <div className=&quot;absolute -bottom-2 left-2 right-2 h-4 cursor-s-resize z-20&quot; onMouseDown={(e) => handleResizeStart(e, 's')} onTouchStart={(e) => handleResizeStart(e, 's')} />
+                          <div className=&quot;absolute top-2 bottom-2 -left-2 w-4 cursor-w-resize z-20&quot; onMouseDown={(e) => handleResizeStart(e, 'w')} onTouchStart={(e) => handleResizeStart(e, 'w')} />
+                          <div className=&quot;absolute top-2 bottom-2 -right-2 w-4 cursor-e-resize z-20&quot; onMouseDown={(e) => handleResizeStart(e, 'e')} onTouchStart={(e) => handleResizeStart(e, 'e')} />
+                          <div className=&quot;absolute -top-2 -left-2 w-6 h-6 cursor-nw-resize z-30&quot; onMouseDown={(e) => handleResizeStart(e, 'nw')} onTouchStart={(e) => handleResizeStart(e, 'nw')} />
+                          <div className=&quot;absolute -top-2 -right-2 w-6 h-6 cursor-ne-resize z-30&quot; onMouseDown={(e) => handleResizeStart(e, 'ne')} onTouchStart={(e) => handleResizeStart(e, 'ne')} />
+                          <div className=&quot;absolute -bottom-2 -left-2 w-6 h-6 cursor-sw-resize z-30&quot; onMouseDown={(e) => handleResizeStart(e, 'sw')} onTouchStart={(e) => handleResizeStart(e, 'sw')} />
+                          <div className=&quot;absolute -bottom-2 -right-2 w-6 h-6 cursor-se-resize z-30&quot; onMouseDown={(e) => handleResizeStart(e, 'se')} onTouchStart={(e) => handleResizeStart(e, 'se')} />
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  <div className={`${(isMiniplayer || isTheaterMode) ? 'hidden' : 'block'}`}>
+                    <h1 className=&quot;text-xl md:text-2xl font-bold mt-4 mb-1&quot;>
+                        {currentVideoData?.provider === 'gdrive' &amp;&amp; <span className=&quot;bg-blue-600/20 text-blue-400 text-xs px-2 py-1 rounded mr-2 align-middle border border-blue-500/30&quot;><i className=&quot;fab fa-google-drive&quot;></i> Google Drive</span>}
+                        {currentVideoData?.provider === 'local' &amp;&amp; <span className=&quot;bg-emerald-600/20 text-emerald-400 text-xs px-2 py-1 rounded mr-2 align-middle border border-emerald-500/30&quot;><i className=&quot;fas fa-hdd&quot;></i> Local File</span>}
+                        {currentVideoData?.provider === 'external' &amp;&amp; <span className=&quot;bg-red-600/20 text-red-500 text-xs px-2 py-1 rounded mr-2 align-middle border border-red-500/30&quot;><i className=&quot;fas fa-external-link-alt&quot;></i> Google Photos</span>}
+                        {displayTitle}
+                    </h1>
+                    {currentVideoData?.type?.includes('playlist') &amp;&amp; (
+                        <p className=&quot;text-sm text-gray-400 mb-3 flex items-center gap-2&quot;>
+                            <i className=&quot;fas fa-list&quot;></i> {currentVideoData.title}
+                        </p>
+                    )}
+                    <div className=&quot;flex flex-col sm:flex-row sm:items-center justify-between gap-4&quot;>
+                      <div className=&quot;flex items-center gap-3&quot;>
+                        <img src={displayAvatar || 'https://ui-avatars.com/api/?name=User&amp;background=random'} alt={displayChannel} className=&quot;w-10 h-10 rounded-full&quot; />
+                        <div>
+                          <h3 className=&quot;font-bold text-sm&quot;>{displayChannel}</h3>
+                          <p className=&quot;text-xs text-gray-400&quot;>সাবস্ক্রাইবার অজানা</p>
+                        </div>
+                        <button className=&quot;bg-white text-black px-4 py-2 rounded-full font-bold ml-2 hover:bg-gray-200 transition&quot;>সাবস্ক্রাইব</button>
+                      </div>
+                      <div className=&quot;flex items-center gap-2&quot;>
+                        <button onClick={() => setIsTheaterMode(true)} className=&quot;flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full hover:bg-white/20 transition font-bold whitespace-nowrap&quot; title=&quot;থিয়েটার মোড&quot;>
+                          <i className=&quot;fas fa-tv&quot;></i> থিয়েটার
+                        </button>
+                        <button onClick={activateMiniplayer} className=&quot;flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full hover:bg-white/20 transition font-bold whitespace-nowrap&quot; title=&quot;Miniplayer&quot;>
+                          <i className=&quot;fas fa-compress-alt&quot;></i> মিনিপ্লেয়ার
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`lg:w-1/3 w-full flex flex-col gap-3 ${(isMiniplayer || isTheaterMode) ? 'hidden' : 'flex'}`}>
+                  
+                  {playlistQueue.length > 0 &amp;&amp; currentVideoData?.type.includes('playlist') &amp;&amp; (
+                      <div className=&quot;bg-[#212121] rounded-xl border border-white/10 flex flex-col max-h-[500px] shadow-lg mb-2&quot;>
+                          <div className=&quot;p-4 border-b border-white/10 bg-[#181818] rounded-t-xl&quot;>
+                              <h3 className=&quot;font-bold text-lg leading-tight&quot;>{currentVideoData.title}</h3>
+                              <p className=&quot;text-xs text-gray-400 mt-1&quot;>{currentVideoData.channel} • {currentPlaylistIndex + 1} / {playlistQueue.length}</p>
+                          </div>
+                          <div className=&quot;overflow-y-auto flex-1 p-2 flex flex-col gap-1 custom-scrollbar&quot;>
+                              {playlistQueue.map((vidId, index) => {
+                                  const isPlaying = index === currentPlaylistIndex;
+                                  let title = `ভিডিও ${index + 1}`;
+                                  let channel = 'YouTube';
+                                  let thumbnail = `https://img.youtube.com/vi/${vidId}/mqdefault.jpg`;
+
+                                  if (currentVideoData.provider === 'local') {
+                                      const localVidInfo = currentVideoData.videoObjects?.[index];
+                                      if (localVidInfo) {
+                                          title = localVidInfo.title;
+                                          channel = localVidInfo.channel;
+                                          thumbnail = localVidInfo.thumbnail;
+                                      }
+                                  } else {
+                                      const localVidInfo = videos.find(v => v.videoId === vidId);
+                                      const meta = fetchedMeta[vidId];
+                                      if (localVidInfo) {
+                                          title = localVidInfo.title;
+                                          channel = localVidInfo.channel;
+                                      } else if (meta &amp;&amp; meta.title) {
+                                          title = meta.title;
+                                          channel = meta.channel;
+                                      } else if (meta &amp;&amp; meta.loading) {
+                                          title = 'লোড হচ্ছে...';
+                                      }
+                                  }
+
+                                  return (
+                                      <div 
+                                        key={index} 
+                                        onClick={() => {
+                                            if (currentVideoData.provider === 'local') {
+                                                setCurrentPlaylistIndex(index);
+                                                const indexes = JSON.parse(localStorage.getItem(lsKey('PlaylistIndexes')) || '{}');
+                                                indexes[currentVideoData.id] = index;
+                                                localStorage.setItem(lsKey('PlaylistIndexes'), JSON.stringify(indexes));
+                                            } else {
+                                                playerRef.current?.playVideoAt(index);
+                                            }
+                                        }}
+                                        className={`flex gap-3 p-2 rounded-lg cursor-pointer transition items-center ${isPlaying ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                                      >
+                                          <div className=&quot;text-xs text-gray-400 w-4 text-center&quot;>
+                                              {isPlaying ? <i className=&quot;fas fa-play text-white text-[10px]&quot;></i> : index + 1}
+                                          </div>
+                                          <div className=&quot;w-24 h-14 flex-shrink-0 relative rounded overflow-hidden bg-black border border-white/10&quot;>
+                                              <img src={thumbnail} className=&quot;w-full h-full object-cover&quot; />
+                                          </div>
+                                          <div className=&quot;flex flex-col justify-center overflow-hidden pr-2&quot;>
+                                              <h4 className={`text-sm font-semibold line-clamp-2 leading-snug ${isPlaying ? 'text-white' : 'text-gray-300'}`}>{title}</h4>
+                                              <p className=&quot;text-xs text-gray-400 mt-0.5 truncate&quot;>{channel}</p>
+                                          </div>
+                                      </div>
+                                  )
+                              })}
+                          </div>
+                      </div>
+                  )}
+
+                  <h3 className=&quot;font-bold text-lg mb-2 mt-2&quot;>আপনার জন্য প্রস্তাবিত</h3>
+                  {videos.filter(v => v?.id !== currentVideo?.id).map(video => {
+                      const watchedSec = progressData.times[video.id] || 0;
+                      const totalSec = progressData.durations[video.id] || 0;
+                      const progressPercent = totalSec > 0 ? Math.min((watchedSec / totalSec) * 100, 100) : 0;
+
+                      return (
+                        <div key={video.id} className=&quot;flex gap-2 cursor-pointer group relative&quot;>
+                          <div 
+                            className=&quot;w-40 h-24 flex-shrink-0 relative rounded-lg overflow-hidden bg-gray-900 border border-white/10&quot;
+                            onMouseEnter={() => handleMouseEnter(video)}
+                            onMouseLeave={handleMouseLeave}
+                          >
+                            <button 
+                              onClick={(e) => deleteMedia(e, video.id)}
+                              className=&quot;absolute top-1 left-1 bg-black/80 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-30 shadow-lg&quot;
+                              title=&quot;মুছে ফেলুন&quot;
+                            >
+                              <i className=&quot;fas fa-trash text-[10px]&quot;></i>
+                            </button>
+
+                            <img src={video.thumbnail} alt={video.title} onClick={() => playVideo(video)} className={`w-full h-full object-cover transition duration-300 cursor-pointer ${hoveredVideo === video.id ? 'opacity-0' : 'opacity-100'}`} />
+                            
+                            {hoveredVideo === video.id &amp;&amp; <HoverPlayer video={video} savedTime={watchedSec} onPlay={() => playVideo(video)} />}
+
+                            {progressPercent > 0 &amp;&amp; hoveredVideo !== video.id &amp;&amp; (
+                                <div className=&quot;absolute bottom-0 left-0 right-0 h-1 bg-gray-600/80 z-20 pointer-events-none&quot;>
+                                    <div className=&quot;h-full bg-red-600&quot; style={{ width: `${progressPercent}%` }}></div>
+                                </div>
+                            )}
+
+                            {video.type.includes('playlist') &amp;&amp; (
+                                <div className=&quot;absolute bottom-1 right-1 bg-black/80 text-xs px-1.5 py-0.5 rounded flex items-center gap-1 z-20 pointer-events-none&quot;>
+                                    <i className=&quot;fas fa-list text-[10px]&quot;></i> Playlist
+                                </div>
+                            )}
+
+                            {/* External Link Badge for Recommendations */}
+                            {video.provider === 'external' &amp;&amp; (
+                                <div className=&quot;absolute top-1 right-1 bg-red-600/90 text-white text-[10px] px-1.5 py-0.5 rounded font-medium flex items-center gap-1 z-20 pointer-events-none shadow-lg&quot;>
+                                    <i className=&quot;fas fa-external-link-alt&quot;></i> Photos
+                                </div>
+                            )}
+                          </div>
+                          <div className=&quot;flex flex-col pr-6&quot; onClick={() => playVideo(video)}>
+                            <h4 className=&quot;text-sm font-semibold line-clamp-2 group-hover:text-blue-400&quot;>{video.title}</h4>
+                            <p className=&quot;text-xs text-gray-400 mt-1&quot;>{video.channel}</p>
+                          </div>
+                        </div>
+                      )
+                  })}
+                </div>
+              </div>
+
+              <div className={`p-4 sm:p-6 lg:p-8 max-w-[1800px] mx-auto ${(!currentVideo || isMiniplayer) ? 'block' : 'hidden'}`}>
+                
+                <div className=&quot;mb-6&quot;>
+                  {searchQuery &amp;&amp; <h2 className=&quot;text-xl font-bold&quot;>&quot;{searchQuery}&quot; এর ফলাফল</h2>}
+                </div>
+
+                <div className={gridClass}>
+                  {filteredVideos.map((video, index) => {
+                      const watchedSec = progressData.times[video.id] || 0;
+                      const totalSec = progressData.durations[video.id] || 0;
+                      const progressPercent = totalSec > 0 ? Math.min((watchedSec / totalSec) * 100, 100) : 0;
+
+                      return (
+                        <div key={`${video.id}-${index}`} className=&quot;flex flex-col group relative&quot;>
+                          <button 
+                            onClick={(e) => deleteMedia(e, video.id)}
+                            className=&quot;absolute top-2 left-2 bg-black/80 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-30 shadow-lg&quot;
+                            title=&quot;মুছে ফেলুন&quot;
+                          >
+                            <i className=&quot;fas fa-trash text-sm&quot;></i>
+                          </button>
+
+                          <div 
+                            className=&quot;w-full aspect-video relative rounded-xl overflow-hidden mb-3 border border-white/10 bg-gray-900 cursor-pointer&quot;
+                            onMouseEnter={() => handleMouseEnter(video)}
+                            onMouseLeave={handleMouseLeave}
+                          >
+                            <img src={video.thumbnail} alt={video.title} onClick={() => playVideo(video)} className={`w-full h-full object-cover transition duration-300 ${hoveredVideo === video.id ? 'opacity-0' : 'opacity-100'}`} />
+                            
+                            {hoveredVideo === video.id &amp;&amp; <HoverPlayer video={video} savedTime={watchedSec} onPlay={() => playVideo(video)} />}
+
+                            {progressPercent > 0 &amp;&amp; hoveredVideo !== video.id &amp;&amp; (
+                                <div className=&quot;absolute bottom-0 left-0 right-0 h-1 bg-gray-600/80 z-20 pointer-events-none&quot;>
+                                    <div className=&quot;h-full bg-red-600&quot; style={{ width: `${progressPercent}%` }}></div>
+                                </div>
+                            )}
+
+                            {video.type.includes('playlist') &amp;&amp; (
+                                <div className=&quot;absolute bottom-1.5 right-1.5 bg-black/80 text-xs px-2 py-0.5 rounded font-medium flex items-center gap-1 z-20 pointer-events-none&quot;>
+                                    <i className=&quot;fas fa-list&quot;></i> Playlist
+                                </div>
+                            )}
+
+                            {/* External Link Badge for Main Grid */}
+                            {video.provider === 'external' &amp;&amp; (
+                                <div className=&quot;absolute top-2 right-2 bg-red-600/90 text-white text-[10px] px-2 py-1 rounded font-medium flex items-center gap-1 z-20 pointer-events-none shadow-lg&quot;>
+                                    <i className=&quot;fas fa-external-link-alt&quot;></i> Photos
+                                </div>
+                            )}
+                          </div>
+                          
+                          <div className=&quot;flex gap-3 pr-2 cursor-pointer&quot; onClick={() => playVideo(video)}>
+                            <img src={video.channelAvatar} alt={video.channel} className=&quot;w-9 h-9 rounded-full mt-1 flex-shrink-0&quot; />
+                            <div>
+                              <h3 className=&quot;text-sm font-semibold line-clamp-2 group-hover:text-blue-400&quot;>{video.title}</h3>
+                              <p className=&quot;text-sm text-gray-400 mt-1 hover:text-white transition&quot;>{video.channel}</p>
+                              <p className=&quot;text-sm text-gray-400&quot;>{video.views}</p>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                  })}
+                </div>
+              </div>
+            </main>
+          </div>
+
+          {/* Local Modal (File &amp; Folder Upload) */}
+          {isLocalModalOpen &amp;&amp; (
+            <div className=&quot;fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm&quot;>
+                <div className=&quot;bg-[#212121] rounded-2xl w-full max-w-lg border border-gray-700 shadow-2xl overflow-hidden&quot;>
+                    <div className=&quot;flex justify-between items-center p-4 border-b border-gray-700&quot;>
+                        <h2 className=&quot;text-xl font-bold&quot;>লোকাল ফাইল বা ফোল্ডার যোগ করুন</h2>
+                        <button onClick={() => setIsLocalModalOpen(false)} className=&quot;text-gray-400 hover:text-white&quot;><i className=&quot;fas fa-times text-xl&quot;></i></button>
+                    </div>
+                    <div className=&quot;p-6 flex flex-col gap-6&quot;>
+                        <div className=&quot;bg-[#121212] p-5 rounded-xl border border-gray-600 flex flex-col items-center justify-center gap-3 hover:bg-white/5 transition relative cursor-pointer&quot;>
+                            <i className=&quot;fas fa-video text-3xl text-emerald-400&quot;></i>
+                            <div className=&quot;text-center&quot;>
+                                <h3 className=&quot;font-bold mb-1&quot;>ভিডিও ফাইল নির্বাচন করুন</h3>
+                                <p className=&quot;text-xs text-gray-400&quot;>এক বা একাধিক .mp4, .webm ফাইল</p>
+                            </div>
+                            <input 
+                                type=&quot;file&quot; 
+                                accept=&quot;video/*&quot; 
+                                multiple 
+                                className=&quot;absolute inset-0 w-full h-full opacity-0 cursor-pointer&quot;
+                                onChange={(e) => handleLocalFiles(e, false)}
+                            />
+                        </div>
+                        
+                        <div className=&quot;bg-[#121212] p-5 rounded-xl border border-gray-600 flex flex-col items-center justify-center gap-3 hover:bg-white/5 transition relative cursor-pointer&quot;>
+                            <i className=&quot;fas fa-folder-open text-3xl text-blue-400&quot;></i>
+                            <div className=&quot;text-center&quot;>
+                                <h3 className=&quot;font-bold mb-1&quot;>পুরো ফোল্ডার নির্বাচন করুন</h3>
+                                <p className=&quot;text-xs text-gray-400&quot;>ফোল্ডারের ভিডিওগুলো প্লেলিস্ট হবে</p>
+                            </div>
+                            <input 
+                                type=&quot;file&quot; 
+                                accept=&quot;video/*&quot; 
+                                webkitdirectory=&quot;true&quot; 
+                                directory=&quot;true&quot; 
+                                multiple 
+                                className=&quot;absolute inset-0 w-full h-full opacity-0 cursor-pointer&quot;
+                                onChange={(e) => handleLocalFiles(e, true)}
+                            />
+                        </div>
+                        
+                        <p className=&quot;text-[11px] text-gray-400 text-center&quot;>
+                            <i className=&quot;fas fa-info-circle mr-1 text-yellow-500&quot;></i> 
+                            ব্রাউজারের সিকিউরিটি রুল অনুযায়ী পেজ রিলোড দিলে লোকাল ফাইলগুলো মুছে যাবে।
+                        </p>
+                    </div>
+                </div>
+            </div>
+          )}
+
+          {/* Other Modals (Online Add, Alert, Confirm, Create Playlist) ... */}
+          {alertState.isOpen &amp;&amp; (
+            <div className=&quot;fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm transition-opacity&quot;>
+                <div className=&quot;bg-[#212121] rounded-2xl w-full max-w-sm border border-gray-700 shadow-2xl p-6 text-center transform transition-all scale-100&quot;>
+                    <div className=&quot;w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/20&quot;>
+                        <i className=&quot;fas fa-exclamation-triangle text-2xl text-red-500&quot;></i>
+                    </div>
+                    <h2 className=&quot;text-xl font-bold mb-2&quot;>অ্যালার্ট</h2>
+                    <p className=&quot;text-gray-400 mb-6&quot;>{alertState.message}</p>
+                    <button onClick={() => setAlertState({isOpen: false, message: ''})} className=&quot;bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-full font-bold transition w-full&quot;>
+                        ঠিক আছে
+                    </button>
+                </div>
+            </div>
+          )}
+
+          {confirmState.isOpen &amp;&amp; (
+            <div className=&quot;fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm transition-opacity&quot;>
+                <div className=&quot;bg-[#212121] rounded-2xl w-full max-w-sm border border-gray-700 shadow-2xl p-6 text-center transform transition-all scale-100&quot;>
+                    <div className=&quot;w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/20&quot;>
+                        <i className=&quot;fas fa-trash-alt text-2xl text-red-500&quot;></i>
+                    </div>
+                    <h2 className=&quot;text-xl font-bold mb-2&quot;>নিশ্চিত করুন</h2>
+                    <p className=&quot;text-gray-400 mb-6&quot;>{confirmState.message}</p>
+                    <div className=&quot;flex gap-3&quot;>
+                        <button onClick={() => setConfirmState({isOpen: false, message: '', targetId: null})} className=&quot;flex-1 bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-full font-bold transition&quot;>
+                            বাতিল
+                        </button>
+                        <button onClick={executeDelete} className=&quot;flex-1 bg-red-600 hover:bg-red-500 text-white py-2.5 rounded-full font-bold transition&quot;>
+                            ডিলিট করুন
+                        </button>
+                    </div>
+                </div>
+            </div>
+          )}
+
+          {isAddModalOpen &amp;&amp; (
+            <div className=&quot;fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm&quot;>
+                <div className=&quot;bg-[#212121] rounded-2xl w-full max-w-lg border border-gray-700 shadow-2xl&quot;>
+                    <div className=&quot;flex justify-between items-center p-4 border-b border-gray-700&quot;>
+                        <h2 className=&quot;text-xl font-bold&quot;>অনলাইন ভিডিও যোগ করুন</h2>
+                        <button onClick={() => setIsAddModalOpen(false)} className=&quot;text-gray-400 hover:text-white&quot;><i className=&quot;fas fa-times text-xl&quot;></i></button>
+                    </div>
+                    <form onSubmit={handleAddSubmit} className=&quot;p-4 flex flex-col gap-4&quot;>
+                        <div>
+                            <label className=&quot;block text-sm text-gray-400 mb-1&quot;>ইউটিউব, ড্রাইভ বা ফটোজ লিংক/এমবেড কোড</label>
+                            <input type=&quot;text&quot; required placeholder='যেমন: https://photos.app.goo.gl/...' className=&quot;w-full bg-[#121212] border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500&quot; value={newMediaInput.link} onChange={(e) => setNewMediaInput({...newMediaInput, link: e.target.value})} />
+                        </div>
+                        <div>
+                            <label className=&quot;block text-sm text-gray-400 mb-1&quot;>টাইটেল (খালি রাখলে নিজে থেকেই তৈরি হবে)</label>
+                            <input type=&quot;text&quot; placeholder=&quot;ভিডিও বা প্লেলিস্টের নাম&quot; className=&quot;w-full bg-[#121212] border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500&quot; value={newMediaInput.title} onChange={(e) => setNewMediaInput({...newMediaInput, title: e.target.value})} />
+                        </div>
+                        <div>
+                            <label className=&quot;block text-sm text-gray-400 mb-1&quot;>চ্যানেলের নাম (ঐচ্ছিক)</label>
+                            <input type=&quot;text&quot; placeholder=&quot;চ্যানেলের নাম&quot; className=&quot;w-full bg-[#121212] border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500&quot; value={newMediaInput.channel} onChange={(e) => setNewMediaInput({...newMediaInput, channel: e.target.value})} />
+                        </div>
+                        <div className=&quot;flex justify-end gap-3 mt-4&quot;>
+                            <button type=&quot;button&quot; onClick={() => setIsAddModalOpen(false)} className=&quot;px-4 py-2 rounded-full font-bold hover:bg-white/10&quot;>বাতিল</button>
+                            <button type=&quot;submit&quot; className=&quot;bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-full font-bold transition&quot;>যোগ করুন</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+          )}
+
+          {isCreateListModalOpen &amp;&amp; (
+            <div className=&quot;fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm&quot;>
+                <div className=&quot;bg-[#212121] rounded-2xl w-full max-w-lg border border-gray-700 shadow-2xl&quot;>
+                    <div className=&quot;flex justify-between items-center p-4 border-b border-gray-700&quot;>
+                        <h2 className=&quot;text-xl font-bold&quot;>নতুন কাস্টম প্লেলিস্ট বানান</h2>
+                        <button onClick={() => setIsCreateListModalOpen(false)} className=&quot;text-gray-400 hover:text-white&quot;><i className=&quot;fas fa-times text-xl&quot;></i></button>
+                    </div>
+                    <form onSubmit={handleCreatePlaylist} className=&quot;p-4 flex flex-col gap-4&quot;>
+                        <div>
+                            <label className=&quot;block text-sm text-gray-400 mb-1&quot;>প্লেলিস্টের নাম</label>
+                            <input type=&quot;text&quot; required placeholder=&quot;যেমন: My Favorite Videos&quot; className=&quot;w-full bg-[#121212] border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500&quot; value={newListTitle} onChange={(e) => setNewListTitle(e.target.value)} />
+                        </div>
+                        <div>
+                            <label className=&quot;block text-sm text-gray-400 mb-1&quot;>ভিডিও সিলেক্ট করুন</label>
+                            <div className=&quot;max-h-60 overflow-y-auto bg-[#121212] rounded-lg p-2 flex flex-col gap-1 border border-gray-600 custom-scrollbar&quot;>
+                                {videos.filter(v => v.type === 'video' &amp;&amp; v.provider !== 'gdrive' &amp;&amp; v.provider !== 'local').length === 0 &amp;&amp; <p className=&quot;text-center text-gray-400 py-4 text-sm&quot;>কোনো ইউটিউব ভিডিও নেই। আগে ভিডিও যোগ করুন!</p>}
+                                {videos.filter(v => v.type === 'video' &amp;&amp; v.provider !== 'gdrive' &amp;&amp; v.provider !== 'local').map(v => (
+                                    <label key={v.id} className=&quot;flex items-center gap-3 p-2 hover:bg-white/10 rounded cursor-pointer transition&quot;>
+                                        <input type=&quot;checkbox&quot; checked={selectedVideoIds.includes(v.videoId)} onChange={(e) => { if(e.target.checked) setSelectedVideoIds([...selectedVideoIds, v.videoId]); else setSelectedVideoIds(selectedVideoIds.filter(id => id !== v.videoId)); }} className=&quot;w-4 h-4 rounded border-gray-500 bg-black cursor-pointer&quot; />
+                                        <img src={v.thumbnail} className=&quot;w-12 h-8 object-cover rounded&quot; />
+                                        <span className=&quot;text-sm truncate select-none&quot;>{v.title}</span>
+                                    </label>
+                                ))}
+                            </div>
+                            <p className=&quot;text-xs text-gray-400 mt-2 text-right&quot;>{selectedVideoIds.length} টি ভিডিও সিলেক্ট করা হয়েছে</p>
+                        </div>
+                        <div className=&quot;flex justify-end gap-3 mt-2&quot;>
+                            <button type=&quot;button&quot; onClick={() => setIsCreateListModalOpen(false)} className=&quot;px-4 py-2 rounded-full font-bold hover:bg-white/10&quot;>বাতিল</button>
+                            <button type=&quot;submit&quot; className=&quot;bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-full font-bold transition&quot;>সেভ করুন</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    window._chapterInitVideos = [];
+    window._chapterId = 'global';
+    window.addEventListener('message', function(e) {
+      if (e.data &amp;&amp; e.data.type === 'initChapterVideos') {
+        window._chapterInitVideos = e.data.videos || [];
+        window._chapterId = e.data.chapterId || 'global';
+        // Force full re-render with new chapter context
+        const container = document.getElementById('root');
+        container.innerHTML = '';
+        ReactDOM.createRoot(container).render(React.createElement(App));
+      }
+    });
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>"
+                                    ></iframe>
+                                </div>
+
+                                <!-- Tab: Q&A (Advanced Flashcard) -->
+                                <div id="tab-content-qna" class="hidden flex flex-col min-h-full">
+                                    <!-- MCQ Generator Panel (inline) -->
+                                    
+
+                                    <!-- MCQ History Section -->
+                                    <div id="qna-mcq-history" class="border-b border-gray-100 dark:border-gray-800 flex-shrink-0"></div>
+
+                                    <!-- MCQ Test Paper View -->
+                                    <div id="qna-mcq-testpaper" class="hidden flex-shrink-0"></div>
+
+                                    <!-- List View -->
+                                    <div id="qna-view-list" class="p-6 space-y-4"></div>
+                                    
+                                    <!-- Flashcard View -->
+                                    <div id="qna-view-card" class="hidden p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                                    <div id="empty-qna-msg" class="hidden flex-grow flex flex-col items-center justify-center text-gray-400 py-20">
+                                        <i data-lucide="help-circle" class="h-10 w-10 mb-2 opacity-30"></i>
+                                        <p>কোন প্রশ্ন যুক্ত করা হয়নি</p>
+                                    </div>
+                                </div>
+
+
+                                <!-- Tab: AI Chat -->
+                                <div id="tab-content-aichat" class="hidden flex flex-row h-full" style="min-height:0">
+
+                                    <!-- Inline Chat History Sidebar (persistent, collapsible) -->
+                                    <div id="ai-chat-sidebar-inline" class="flex-shrink-0 border-r border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-900 flex-col overflow-hidden transition-all duration-300" style="width:160px; display:flex">
+                                        <div class="flex items-center justify-between px-2.5 py-2 border-b border-gray-100 dark:border-gray-700 flex-shrink-0">
+                                            <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1 ai-sidebar-label tracking-wide uppercase">
+                                                <i data-lucide="message-square" class="h-3 w-3 text-indigo-400"></i>
+                                                চ্যাট ইতিহাস
+                                            </span>
+                                        </div>
+                                        <div class="px-2 py-1.5 flex-shrink-0 ai-sidebar-label">
+                                            <button onclick="newAIChat()" class="w-full flex items-center justify-center gap-1 px-2 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-semibold text-[11px] transition">
+                                                <i data-lucide="plus" class="h-3 w-3"></i> নতুন চ্যাট
+                                            </button>
+                                        </div>
+                                        <div class="flex-grow overflow-y-auto custom-scrollbar ai-sidebar-label" id="ai-conversations-list"></div>
+                                        <div class="px-2.5 py-1.5 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between flex-shrink-0 ai-sidebar-label">
+                                            <span class="text-[9px] text-gray-400">এই ডিভাইসে সেভ থাকে</span>
+                                            <button onclick="clearAllConversations()" title="সব মুছুন"
+                                                style="font-size:9px;color:#9ca3af;background:none;border:none;cursor:pointer;padding:2px 4px;border-radius:3px"
+                                                onmouseenter="this.style.color='#ef4444'"
+                                                onmouseleave="this.style.color='#9ca3af'">সব মুছুন</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Main Chat Area -->
+                                    <div class="flex flex-col flex-grow min-w-0 h-full" style="min-height:0">
+
+                                    <!-- ── Top Bar: history + Provider + Model selector ── -->
+                                    <div class="flex-shrink-0 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 px-2 py-2 flex items-center gap-1.5">
+                                        <!-- Sidebar toggle -->
+                                        <button onclick="toggleAIChatSidebar()" id="ai-sidebar-toggle-btn" title="চ্যাট হিস্ট্রি"
+                                            class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-500 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition">
+                                            <i data-lucide="panel-left" class="h-4 w-4"></i>
+                                        </button>
+                                        <!-- Provider toggle pills -->
+                                        <div class="flex gap-0.5 bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5 flex-shrink-0">
+                                            <button onclick="selectAIProvider('gemini')" id="provider-pill-gemini"
+                                                class="provider-pill px-2 py-1 text-[10px] font-semibold rounded-md transition-all text-gray-500 dark:text-gray-400">🔵 Gemini</button>
+                                            <button onclick="selectAIProvider('groq')" id="provider-pill-groq"
+                                                class="provider-pill px-2 py-1 text-[10px] font-semibold rounded-md transition-all text-gray-500 dark:text-gray-400">🟠 Groq</button>
+                                        </div>
+                                        <!-- Model selector - compact -->
+                                        <select id="ai-model-select" onchange="setAIModel(this.value)"
+                                            class="w-32 flex-shrink-0 text-[10px] px-1.5 py-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-600 dark:text-gray-300 outline-none cursor-pointer">
+                                        </select>
+                                        <!-- Inline API Key buttons -->
+                                        <div id="ai-key-buttons" class="flex items-center gap-1 flex-grow min-w-0 overflow-x-auto" style="scrollbar-width:none;-webkit-overflow-scrolling:touch"></div>
+                                        <!-- Key panel toggle -->
+                                        <button onclick="toggleAIKeyPanel()" title="API Key ম্যানেজ করুন"
+                                            class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-400 hover:text-amber-500 hover:border-amber-400 transition text-sm">🔑</button>
+                                        <!-- Delete current conversation -->
+                                        <button onclick="deleteCurrentConversation()" title="এই কনভারসেশন মুছুন"
+                                            class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-400 hover:text-red-500 hover:border-red-300 transition">
+                                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- ── API Key Panel (collapsible) ── -->
+                                    <div id="ai-api-key-banner" class="hidden flex-shrink-0 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-700 px-3 py-3 flex flex-col gap-2">
+                                        <div class="flex gap-2 items-center">
+                                            <input type="password" id="ai-api-key-input" placeholder="API Key এখানে দিন..." class="flex-grow px-3 py-1.5 text-sm border border-amber-300 rounded-lg dark:bg-gray-800 dark:border-amber-600 dark:text-white outline-none focus:ring-2 focus:ring-amber-400">
+                                            <button onclick="saveAIApiKey()" class="px-3 py-1.5 bg-amber-600 text-white text-sm rounded-lg hover:bg-amber-700 transition font-semibold flex-shrink-0">সংরক্ষণ</button>
+                                        </div>
+                                        <div id="ai-provider-hint" class="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                                            <span id="ai-provider-hint-text"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- ── Chapter context bar ── -->
+                                    <div id="ai-chapter-ctx" class="flex-shrink-0 px-3 py-1.5 flex items-center gap-1.5 bg-indigo-50/60 dark:bg-indigo-900/10 border-b border-indigo-100 dark:border-indigo-900">
+                                        <i data-lucide="book-open" class="h-3 w-3 text-indigo-400 flex-shrink-0"></i>
+                                        <span id="ai-chapter-ctx-title" class="text-[11px] text-indigo-500 dark:text-indigo-400 truncate">কোন অধ্যায় নির্বাচিত নেই</span>
+                                    </div>
+
+
+                                    <!-- ── Messages ── -->
+                                    <div id="ai-chat-messages" class="flex-grow overflow-y-auto p-3 space-y-3 custom-scrollbar pb-2">
+                                        <div class="flex gap-2 items-start">
+                                            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center flex-shrink-0 text-white text-[10px] font-bold shadow">AI</div>
+                                            <div class="bg-gray-100 dark:bg-gray-800 rounded-2xl rounded-tl-sm px-3 py-2.5 max-w-[88%]">
+                                                <p class="text-sm text-gray-700 dark:text-gray-200">আমি আপনার AI টিউটর! অধ্যায় নির্বাচন করে যেকোনো প্রশ্ন করুন। 📚</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- ── Quick prompts — শুধু custom source থাকলে দেখাবে ── -->
+                                    <div id="ai-quick-prompts" class="hidden flex-shrink-0 px-3 pb-2 flex gap-1.5 overflow-x-auto" style="scrollbar-width:none">
+                                        <button onclick="sendAIQuickPrompt('নিচের সোর্স টেক্সটের মূল বিষয়গুলো সংক্ষেপে বলুন')" class="flex-shrink-0 px-2.5 py-1.5 text-[11px] bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 rounded-full border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition whitespace-nowrap">📋 সারসংক্ষেপ</button>
+                                        <button onclick="sendAIQuickPrompt('নিচের সোর্স টেক্সট থেকে ৫টি গুরুত্বপূর্ণ MCQ প্রশ্ন তৈরি করুন')" class="flex-shrink-0 px-2.5 py-1.5 text-[11px] bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-300 rounded-full border border-green-200 dark:border-green-800 hover:bg-green-100 transition whitespace-nowrap">❓ MCQ প্রশ্ন</button>
+                                        <button onclick="sendAIQuickPrompt('নিচের সোর্স টেক্সটের কঠিন বিষয়গুলো সহজভাবে বুঝিয়ে দিন')" class="flex-shrink-0 px-2.5 py-1.5 text-[11px] bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 rounded-full border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition whitespace-nowrap">💡 সহজ ব্যাখ্যা</button>
+                                        <button onclick="sendAIQuickPrompt('নিচের সোর্স টেক্সট থেকে পরীক্ষায় কী কী আসতে পারে?')" class="flex-shrink-0 px-2.5 py-1.5 text-[11px] bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 rounded-full border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition whitespace-nowrap">🎯 পরীক্ষার টিপস</button>
+                                    </div>
+
+                                    <!-- ── Input Area ── -->
+                                    <div class="flex-shrink-0 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900" style="padding-bottom: env(safe-area-inset-bottom, 0px);" id="ai-input-area">
+
+                                        <!-- Source box — plus বাটনে চাপলে দেখা যাবে -->
+                                        <div id="ai-source-box" class="hidden border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/60 px-3 pt-2 pb-2">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                                                    <i data-lucide="file-text" class="h-3 w-3"></i> সোর্স টেক্সট
+                                                </span>
+                                                <div class="flex items-center gap-2">
+                                                    <span id="ai-source-token-hint" class="text-[10px] text-gray-400"></span>
+                                                    <button onclick="clearAISource()" class="text-[10px] text-gray-400 hover:text-red-500 transition">✕ সরাও</button>
+                                                </div>
+                                            </div>
+                                            <textarea id="ai-source-textarea" rows="3" placeholder="এখানে সোর্স টেক্সট লিখুন বা পেস্ট করুন..."
+                                                class="w-full text-xs px-2.5 py-2 border border-gray-200 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-300 resize-none transition"
+                                                style="max-height:120px;min-height:60px"
+                                                oninput="updateAISourceHint()"></textarea>
+                                        </div>
+
+                                        <!-- Active mode badge — পুরনো system, লুকানো রাখা হলো -->
+                                        <div id="ai-mode-badge" class="hidden items-center gap-2 px-3 pt-2 pb-0.5">
+                                            <span id="ai-mode-badge-text" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5"></span>
+                                            <span id="ai-token-hint" class="text-[10px] text-gray-400 truncate flex-grow"></span>
+                                            <button onclick="openSourceEditor()" id="ai-source-edit-btn" class="hidden text-[10px] text-indigo-500 hover:text-indigo-700 px-1.5 py-0.5 rounded hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition flex-shrink-0 flex items-center gap-1">
+                                                <i data-lucide="pencil" class="h-3 w-3"></i> এডিট
+                                            </button>
+                                            <button onclick="setAIMode('plain')" class="text-[10px] text-gray-400 hover:text-red-500 px-1.5 py-0.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 transition flex-shrink-0">✕ বাতিল</button>
+                                        </div>
+
+                                        <!-- Textarea row -->
+                                        <div class="flex gap-2 items-end px-3 py-2.5">
+                                            <!-- + বাটন with popup -->
+                                            <div class="relative flex-shrink-0" id="ai-plus-wrapper">
+                                                <button onclick="toggleAISourceBox()" id="ai-plus-btn"
+                                                    class="w-9 h-9 flex items-center justify-center rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-400 hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition text-xl font-light leading-none">
+                                                    +
+                                                </button>
+                                            </div>
+
+                                            <textarea id="ai-chat-input" rows="1" placeholder="প্রশ্ন লিখুন..."
+                                                class="flex-grow resize-none px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-xl dark:bg-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-400 transition self-start"
+                                                style="max-height:100px;min-height:38px;height:38px;overflow-y:hidden;line-height:1.5"
+                                                oninput="this.style.height='38px';this.style.height=Math.min(this.scrollHeight,100)+'px'"
+                                                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIMessage();}"></textarea>
+
+                                            <!-- Multi-agent selector -->
+                                            <div class="relative flex-shrink-0" id="ma-selector-wrapper">
+                                                <button onclick="toggleMADropdown()" id="ma-selector-btn"
+                                                    title="একাধিক AI agent-এ পাঠান"
+                                                    class="w-9 h-9 flex items-center justify-center rounded-xl border border-gray-200 dark:border-gray-700 text-gray-400 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition relative">
+                                                    <i data-lucide="layers" class="h-4 w-4"></i>
+                                                    <span id="ma-count-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-indigo-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center"></span>
+                                                </button>
+                                                <!-- Dropdown panel -->
+                                                <div id="ma-dropdown" class="hidden absolute bottom-full right-0 mb-2 w-64 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl overflow-hidden z-50">
+                                                    <div class="px-3 py-2.5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                                                        <span class="text-xs font-bold text-gray-700 dark:text-gray-200">AI Agents</span>
+                                                        <button onclick="toggleMADropdown()" class="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
+                                                    </div>
+                                                    <div id="ma-key-list" class="p-2 max-h-60 overflow-y-auto space-y-1"></div>
+                                                    <div class="px-3 py-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                                                        <span class="text-[10px] text-gray-400">একাধিক select → সবাইকে পাঠাবে</span>
+                                                        <button id="ma-select-all-btn" onclick="maToggleSelectAll()" class="text-[10px] font-medium text-indigo-500 hover:text-indigo-700 transition"></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <button id="ai-send-btn" onclick="sendAIMessage()"
+                                                class="flex-shrink-0 w-9 h-9 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center justify-center transition shadow">
+                                                <i data-lucide="send" class="h-4 w-4"></i>
+                                            </button>
+
+                                        </div>
+                                    </div>
+                                    </div><!-- /main chat area -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ── Warning / Confirm Modal ── -->
+    <!-- API Key Manager Popup Modal -->
+    <div id="modal-api-keys" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99998] flex items-center justify-center bg-black/50 backdrop-blur-sm" onclick="closeApiKeyModal(event)">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-11/12 max-w-md mx-4 overflow-hidden transform transition-all border border-gray-200 dark:border-gray-700" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-amber-100 dark:border-amber-900">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
+                        <span class="text-lg">🔑</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-800 dark:text-white">API Key ম্যানেজার</h3>
+                        <p id="api-key-modal-subtitle" class="text-[10px] text-amber-600 dark:text-amber-400"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Provider pills inside modal -->
+                    <div class="flex gap-0.5 bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5">
+                        <button onclick="switchModalProvider('gemini')" id="modal-pill-gemini"
+                            class="modal-provider-pill px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all text-gray-500 dark:text-gray-400">🔵 Gemini</button>
+                        <button onclick="switchModalProvider('groq')" id="modal-pill-groq"
+                            class="modal-provider-pill px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all text-gray-500 dark:text-gray-400">🟠 Groq</button>
+                    </div>
+                    <button onclick="closeModal('modal-api-keys')" class="w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-400 hover:text-red-500 transition text-lg leading-none">✕</button>
+                </div>
+            </div>
+            <!-- Body — rendered by renderApiKeyManagerModal() -->
+            <div id="api-key-modal-body" class="p-4 max-h-[70vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="modal-warning" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-11/12 max-w-sm mx-4 overflow-hidden transform transition-all border-2 border-red-400 dark:border-rose-500">
+            <div class="p-6">
+                <!-- Icon + Title -->
+                <div class="flex items-start gap-4 mb-4">
+                    <div id="modal-warning-icon-wrap" class="flex-shrink-0 w-11 h-11 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center">
+                        <i data-lucide="trash-2" id="modal-warning-icon" class="h-5 w-5 text-red-500"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-warning-title" class="text-base font-bold text-gray-800 dark:text-white leading-snug"></h3>
+                        <p id="modal-warning-desc" class="text-sm text-gray-500 dark:text-gray-400 mt-1 leading-relaxed"></p>
+                    </div>
+                </div>
+                <!-- Action buttons -->
+                <div class="flex gap-2.5 mt-5">
+                    <button onclick="closeWarningModal()"
+                        class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                        বাতিল
+                    </button>
+                    <button id="modal-warning-confirm-btn" onclick=""
+                        class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition shadow-sm shadow-red-200 dark:shadow-none flex items-center justify-center gap-1.5">
+                        <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                        <span id="modal-warning-confirm-label">মুছুন</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Picker Modal -->
+    <div id="modal-theme-picker" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-6 w-11/12 max-w-sm">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-lg font-bold dark:text-white flex items-center gap-2"><i data-lucide="palette" class="h-5 w-5"></i> রঙ থিম বেছে নিন</h3>
+                <button onclick="closeModal('modal-theme-picker')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"><i data-lucide="x" class="h-5 w-5"></i></button>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="applyColorTheme('indigo')" class="theme-btn flex flex-col items-center gap-2 p-3 rounded-xl border-2 border-transparent hover:border-indigo-400 transition group" data-theme="indigo">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 shadow-lg group-hover:scale-110 transition"></div>
+                    <span class="text-xs font-medium dark:text-gray-300">ইন্ডিগো</span>
+                </button>
+                <button onclick="applyColorTheme('rose')" class="theme-btn flex flex-col items-center gap-2 p-3 rounded-xl border-2 border-transparent hover:border-rose-400 transition group" data-theme="rose">
+                    <div class="w-10 h-10 rounded-full bg-rose-600 shadow-lg group-hover:scale-110 transition"></div>
+                    <span class="text-xs font-medium dark:text-gray-300">রোজ</span>
+                </button>
+                <button onclick="applyColorTheme('emerald')" class="theme-btn flex flex-col items-center gap-2 p-3 rounded-xl border-2 border-transparent hover:border-emerald-400 transition group" data-theme="emerald">
+                    <div class="w-10 h-10 rounded-full bg-emerald-600 shadow-lg group-hover:scale-110 transition"></div>
+                    <span class="text-xs font-medium dark:text-gray-300">এমেরাল্ড</span>
+                </button>
+                <button onclick="applyColorTheme('amber')" class="theme-btn flex flex-col items-center gap-2 p-3 rounded-xl border-2 border-transparent hover:border-amber-400 transition group" data-theme="amber">
+                    <div class="w-10 h-10 rounded-full bg-amber-500 shadow-lg group-hover:scale-110 transition"></div>
+                    <span class="text-xs font-medium dark:text-gray-300">অ্যাম্বার</span>
+                </button>
+                <button onclick="applyColorTheme('sky')" class="theme-btn flex flex-col items-center gap-2 p-3 rounded-xl border-2 border-transparent hover:border-sky-400 transition group" data-theme="sky">
+                    <div class="w-10 h-10 rounded-full bg-sky-500 shadow-lg group-hover:scale-110 transition"></div>
+                    <span class="text-xs font-medium dark:text-gray-300">স্কাই</span>
+                </button>
+                <button onclick="applyColorTheme('purple')" class="theme-btn flex flex-col items-center gap-2 p-3 rounded-xl border-2 border-transparent hover:border-purple-400 transition group" data-theme="purple">
+                    <div class="w-10 h-10 rounded-full bg-purple-600 shadow-lg group-hover:scale-110 transition"></div>
+                    <span class="text-xs font-medium dark:text-gray-300">পার্পল</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MCQ Quiz Modal -->
+    <div id="modal-mcq" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-3xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border-2 border-red-400 dark:border-rose-500">
+
+            <!-- ── IMPORT SCREEN ── -->
+            <div id="mcq-screen-import">
+                <!-- Header -->
+                <div class="flex justify-between items-center px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+                    <h3 class="text-sm font-bold dark:text-white flex items-center gap-2">
+                        <i data-lucide="file-down" class="h-4 w-4 text-indigo-500"></i> MCQ ইমপোর্ট
+                    </h3>
+                    <button onclick="closeModal('modal-mcq')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full text-gray-400">
+                        <i data-lucide="x" class="h-4 w-4"></i>
+                    </button>
+                </div>
+                <!-- Tabs -->
+                <div class="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 mx-4 mt-3 mb-0 rounded-xl flex-shrink-0" id="mcq-modal-tabs">
+                    <button onclick="switchMCQModalTab('ai')" id="mcq-modal-tab-ai"
+                        class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white shadow-sm transition">
+                        🤖 AI দিয়ে তৈরি
+                    </button>
+                    <button onclick="switchMCQModalTab('manual')" id="mcq-modal-tab-manual"
+                        class="flex-1 py-1.5 text-xs font-medium rounded-lg text-gray-500 dark:text-gray-400 transition">
+                        ✍️ নিজে লিখুন
+                    </button>
+                </div>
+                <!-- AI Tab content -->
+                <div id="mcq-modal-ai" class="px-4 pt-3 pb-4 space-y-2.5 overflow-y-auto">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">সোর্স টেক্সট</span>
+                            <div class="flex items-center gap-2">
+                                <span id="qna-mcq-src-token" class="text-[10px] text-gray-400"></span>
+                                <button onclick="fillMCQSourceFromChapter()" class="text-[10px] text-indigo-500 hover:text-indigo-700 transition">অধ্যায় থেকে নিন</button>
+                            </div>
+                        </div>
+                        <textarea id="qna-mcq-source-textarea" rows="4" placeholder="এখানে সোর্স টেক্সট লিখুন বা পেস্ট করুন…"
+                            oninput="updateMCQSrcToken()"
+                            class="w-full px-3 py-2 text-xs border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-green-400 resize-none custom-scrollbar"></textarea>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1.5">
+                            <button onclick="generateMCQFromQna(5)"  class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-lg transition">৫টি</button>
+                            <button onclick="generateMCQFromQna(10)" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition">১০টি</button>
+                            <button onclick="generateMCQFromQna(15)" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition">১৫টি</button>
+                        </div>
+                        <div class="flex items-center gap-1 ml-auto">
+                            <input type="number" id="qna-mcq-custom-count" min="1" max="50" placeholder="সংখ্যা"
+                                class="w-16 px-2 py-1.5 text-xs border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-green-400 text-center">
+                            <button onclick="generateMCQFromQnaCustom()" class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white text-xs font-bold rounded-lg transition whitespace-nowrap">তৈরি করুন</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Manual Tab content -->
+                <div id="mcq-modal-manual" class="hidden px-4 pt-3 pb-4 space-y-2 overflow-y-auto">
+                    <div class="flex gap-1.5">
+                        <button onclick="switchManualInputMode('json')" id="manual-mode-json"
+                            class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-indigo-600 text-white transition">JSON</button>
+                        <button onclick="switchManualInputMode('simple')" id="manual-mode-simple"
+                            class="px-2.5 py-1 text-[10px] font-medium rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 transition">সহজ ফরম্যাট</button>
+                    </div>
+                    <div id="manual-hint-json" class="text-[10px] text-gray-400 bg-gray-100 dark:bg-gray-700/50 rounded-lg px-2 py-1.5 font-mono leading-relaxed">
+                        {"questions":[{"q":"প্রশ্ন","options":["ক) ...","খ) ...","গ) ...","ঘ) ..."],"answer":0}]}
+                    </div>
+                    <div id="manual-hint-simple" class="hidden text-[10px] text-gray-400 bg-gray-100 dark:bg-gray-700/50 rounded-lg px-2 py-1.5 leading-relaxed">
+                        প্রশ্ন: আকাশ কী রঙের?<br>ক) লাল খ) নীল গ) সবুজ ঘ) হলুদ<br>উত্তর: খ<br><br>(প্রতিটি প্রশ্নের মাঝে একটি ফাঁকা লাইন দিন)
+                    </div>
+                    <textarea id="qna-mcq-manual-textarea" rows="5" placeholder="এখানে MCQ পেস্ট করুন…"
+                        class="w-full px-3 py-2 text-xs border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-400 resize-none font-mono custom-scrollbar"></textarea>
+                    <button onclick="importManualMCQ()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition">
+                        ✓ MCQ যোগ করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── QUIZ SCREEN ── -->
+            <div id="mcq-screen-quiz" class="hidden flex-col min-h-0 flex-1" style="display:none">
+                <!-- Header -->
+                <div class="flex justify-between items-center px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+                    <h3 id="mcq-modal-title" class="text-sm font-bold dark:text-white flex items-center gap-2">
+                        <i data-lucide="brain" class="h-4 w-4 text-green-600"></i> MCQ কুইজ
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="closeModal('modal-mcq')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full text-gray-400">
+                            <i data-lucide="x" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- Timer bar (shown during active quiz) -->
+                <div id="mcq-timer-bar" class="hidden flex-shrink-0 flex items-center justify-between px-4 py-2 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-100 dark:border-gray-800">
+                    <span id="mcq-score-badge" class="text-sm font-bold text-indigo-600 dark:text-indigo-400"></span>
+                    <div id="mcq-timer-pill" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                        <i data-lucide="timer" class="h-3.5 w-3.5 text-amber-500"></i>
+                        <span id="mcq-timer-display" class="text-sm font-bold text-amber-600 dark:text-amber-400 font-mono"></span>
+                    </div>
+                </div>
+                <!-- Quiz body -->
+                <div id="mcq-modal-body" class="flex-grow overflow-y-auto p-4">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <div id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30" style="display:none; padding-bottom: 6px;">
+        
+        <!-- ── HOME NAV (subjects/classes view) ── -->
+        <div id="mob-nav-home-bar" class="mx-3 mb-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 flex overflow-hidden">
+            <button onclick="openMobTOC()" id="mob-nav-home" class="mob-nav-btn flex-1 flex flex-col items-center gap-0.5 py-2 text-gray-400 dark:text-gray-500 transition-all relative">
+                <i data-lucide="list" class="h-5 w-5"></i>
+                <span class="text-[9px] font-medium">সূচিপত্র</span>
+            </button>
+            <button onclick="mobNavSubjects()" id="mob-nav-subjects" class="mob-nav-btn flex-1 flex flex-col items-center gap-0.5 py-2 text-gray-400 dark:text-gray-500 transition-all relative">
+                <i data-lucide="book-open" class="h-5 w-5"></i>
+                <span class="text-[9px] font-medium">বিষয়</span>
+            </button>
+            <button onclick="mobNavStats()" id="mob-nav-stats" class="mob-nav-btn flex-1 flex flex-col items-center gap-0.5 py-2 text-gray-400 dark:text-gray-500 transition-all relative">
+                <i data-lucide="bar-chart-2" class="h-5 w-5"></i>
+                <span class="text-[9px] font-medium">পরিসংখ্যান</span>
+            </button>
+            <button onclick="mobNavTools()" id="mob-nav-tools-btn" class="mob-nav-btn flex-1 flex flex-col items-center gap-0.5 py-2 text-gray-400 dark:text-gray-500 transition-all relative">
+                <i data-lucide="sliders-horizontal" class="h-5 w-5"></i>
+                <span class="text-[9px] font-medium">টুলস</span>
+            </button>
+        </div>
+
+        <!-- ── READER NAV (tab buttons) ── -->
+        <div id="mob-nav-reader-bar" class="hidden mx-3 mb-2 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden bg-white/95 dark:bg-[rgba(15,18,30,0.97)] border border-gray-100 dark:border-white/[0.08]">
+            <div class="flex items-center px-2 py-1.5 gap-1.5">
+                <!-- সূচিপত্র + বিষয় group -->
+                <div class="flex gap-1 bg-gray-200 dark:bg-white/10 rounded-xl px-1.5 py-1.5 flex-shrink-0">
+                    <button onclick="openMobTOC()" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-white/10 transition-all">
+                        <i data-lucide="list" class="h-4 w-4"></i>
+                        <span class="text-[8px] font-medium">সূচিপত্র</span>
+                    </button>
+                    <button onclick="showSubjects()" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-white/10 transition-all">
+                        <i data-lucide="book-open" class="h-4 w-4"></i>
+                        <span class="text-[8px] font-medium">বিষয়</span>
+                    </button>
+                </div>
+
+                <!-- Tab buttons group -->
+                <div class="flex flex-1 gap-1 bg-gray-200 dark:bg-white/10 rounded-xl px-1.5 py-1.5 overflow-x-auto" style="scrollbar-width:none">
+                    <button onclick="switchTab('text');mobReaderTabActive('mob-rtab-text')" id="mob-rtab-text"
+                        class="mob-rtab flex-1 min-w-0 flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-all">
+                        <i data-lucide="file-text" class="h-4 w-4 flex-shrink-0"></i>
+                        <span class="text-[8px] font-medium whitespace-nowrap">text</span>
+                    </button>
+                    <button onclick="switchTab('pdf');mobReaderTabActive('mob-rtab-pdf')" id="mob-rtab-pdf"
+                        class="mob-rtab flex-1 min-w-0 flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-all">
+                        <i data-lucide="file" class="h-4 w-4 flex-shrink-0"></i>
+                        <span class="text-[8px] font-medium whitespace-nowrap">PDF</span>
+                    </button>
+                    <button onclick="switchTab('video');mobReaderTabActive('mob-rtab-video')" id="mob-rtab-video"
+                        class="mob-rtab flex-1 min-w-0 flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-all">
+                        <i data-lucide="play-circle" class="h-4 w-4 flex-shrink-0"></i>
+                        <span class="text-[8px] font-medium whitespace-nowrap">Video</span>
+                    </button>
+                    <button onclick="switchTab('qna');mobReaderTabActive('mob-rtab-qna')" id="mob-rtab-qna"
+                        class="mob-rtab flex-1 min-w-0 flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-all">
+                        <i data-lucide="help-circle" class="h-4 w-4 flex-shrink-0"></i>
+                        <span class="text-[8px] font-medium whitespace-nowrap">QnA</span>
+                    </button>
+                    <button onclick="switchTab('aichat');mobReaderTabActive('mob-rtab-aichat')" id="mob-rtab-aichat"
+                        class="mob-rtab flex-1 min-w-0 flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-all">
+                        <i data-lucide="bot" class="h-4 w-4 flex-shrink-0"></i>
+                        <span class="text-[8px] font-medium whitespace-nowrap">Ai</span>
+                    </button>
+                </div>
+
+                <!-- Tools button -->
+                <div class="flex-shrink-0 bg-gray-200 dark:bg-white/10 rounded-xl p-1.5">
+                    <button id="mob-reader-tools-btn" onclick="mobNavTools()" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-white/10 transition-all">
+                        <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+                        <span class="text-[8px] font-medium">টুলস</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- সব বিষয়ের সূচিপত্র — subjects page modal -->
+    <div id="modal-subjects-toc" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9998] flex items-end justify-center bg-black/50 backdrop-blur-sm" onclick="if(event.target===this)closeModal('modal-subjects-toc')">
+        <div class="bg-white dark:bg-gray-900 w-full rounded-t-3xl shadow-2xl flex flex-col" style="max-height:80vh">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center">
+                        <i data-lucide="list" class="h-4 w-4 text-indigo-600 dark:text-indigo-400"></i>
+                    </div>
+                    <div>
+                        <h3 id="subjects-toc-title" class="font-bold text-gray-800 dark:text-white text-sm">সকল বিষয়ের সূচিপত্র</h3>
+                        <p id="subjects-toc-subtitle" class="text-[10px] text-gray-400"></p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-subjects-toc')" class="p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            </div>
+            <!-- drag handle -->
+            <div class="flex justify-center pt-1.5 pb-0 flex-shrink-0"><div class="w-10 h-1 bg-gray-200 dark:bg-gray-700 rounded-full"></div></div>
+            <!-- body -->
+            <div id="subjects-toc-body" class="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar"></div>
+        </div>
+    </div>
+
+    <!-- সূচিপত্র popup modal — full sidebar clone for mobile -->
+    <div id="modal-mob-toc" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9998] flex items-end justify-center bg-black/50 backdrop-blur-sm" onclick="if(event.target===this)closeModal('modal-mob-toc')">`
+        <div class="bg-white dark:bg-gray-900 w-full rounded-t-3xl shadow-2xl flex flex-col" style="max-height:55vh">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <button onclick="showSubjects();closeModal('modal-mob-toc')" class="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition">
+                        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                    </button>
+                    <h3 id="mob-toc-title" class="font-bold text-gray-800 dark:text-white text-sm truncate">সূচিপত্র</h3>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="exportChapterData()" title="Export" class="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition">
+                        <i data-lucide="download" class="h-4 w-4"></i>
+                    </button>
+                    <button onclick="openBulkImportSubjectModal(true)" title="Import" class="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition">
+                        <i data-lucide="file-text" class="h-4 w-4"></i>
+                    </button>
+                    <button id="mob-toc-edit-btn" onclick="toggleEditMode();renderMobTOC()" title="Edit" class="p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition">
+                        <i data-lucide="edit-3" class="h-4 w-4"></i>
+                    </button>
+                    <button onclick="openAddChapterModal()" title="Add" class="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition">
+                        <i data-lucide="plus" class="h-4 w-4"></i>
+                    </button>
+                    <button onclick="closeModal('modal-mob-toc')" class="p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition ml-1">
+                        <i data-lucide="x" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Chapter List -->
+            <div id="mob-toc-content" class="flex-grow overflow-y-auto p-2 custom-scrollbar" style="scroll-behavior:auto"></div>
+            <div id="mob-toc-empty" class="hidden p-8 text-center text-sm text-gray-400">কোন অধ্যায় নেই।</div>
+        </div>
+    </div>
+
+    <!-- ── AI Source Editor Modal ── -->
+    <div id="modal-source-editor" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-end justify-center bg-black/50 backdrop-blur-sm" onclick="if(event.target===this)closeSourceEditor()">
+        <div class="bg-white dark:bg-gray-900 w-full rounded-t-3xl shadow-2xl flex flex-col" style="max-height:90vh; height:90vh">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+                <div>
+                    <h3 class="font-bold text-gray-800 dark:text-white text-sm">সোর্স এডিট করুন</h3>
+                    <p class="text-[10px] text-gray-400 mt-0.5">শুধু এই অংশটুকু AI-কে পাঠানো হবে</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetSourceToOriginal()" class="text-xs text-gray-400 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition flex items-center gap-1">
+                        <i data-lucide="rotate-ccw" class="h-3 w-3"></i> রিসেট
+                    </button>
+                    <button onclick="closeSourceEditor()" class="p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                        <i data-lucide="x" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-grow overflow-hidden flex flex-col p-3 gap-2 min-h-0">
+                <textarea id="source-editor-textarea"
+                    class="flex-grow w-full resize-none p-3 text-sm border border-gray-200 dark:border-gray-700 rounded-xl dark:bg-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-400 transition leading-relaxed custom-scrollbar"
+                    placeholder="এখানে সোর্স টেক্সট লিখুন বা পেস্ট করুন..."></textarea>
+                <div class="flex items-center justify-between flex-shrink-0">
+                    <span id="source-editor-token-hint" class="text-[10px] text-gray-400"></span>
+                    <button onclick="applySourceEdit()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="check" class="h-4 w-4"></i> প্রয়োগ করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    
+    <!-- Add Text Link Modal -->
+    <div id="modal-add-text-link" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-md rounded-xl shadow-2xl p-6">
+            <h3 class="text-xl font-bold dark:text-white mb-4">ক্লাউড টেক্সট লিংক</h3>
+            <input type="text" id="input-text-url" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none mb-2" placeholder="Google Drive / Raw Text URL">
+            <p class="text-xs text-gray-500 mb-4">Google Drive এর লিংকটি 'Anyone with the link' মুডে থাকতে হবে।</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-add-text-link')" class="px-4 py-2 text-gray-500">বাতিল</button>
+                <button onclick="saveTextLink()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">সংরক্ষণ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="modal-confirm" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-sm rounded-xl shadow-2xl overflow-hidden transform scale-95 transition-all">
+            <div class="p-6 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30 mb-4">
+                    <i data-lucide="alert-triangle" class="h-6 w-6 text-red-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">সতর্কীকরণ</h3>
+                <p id="confirm-modal-text" class="text-sm text-gray-500 mt-2">আপনি কি নিশ্চিত?</p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-4 flex gap-3">
+                <button onclick="closeModal('modal-confirm')" class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">বাতিল</button>
+                <button id="confirm-modal-btn" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700">নিশ্চিত</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Modal -->
+    <div id="modal-subject" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-md rounded-xl shadow-2xl p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-subject-title" class="text-xl font-bold dark:text-white">নতুন বিষয়</h3>
+                <button onclick="closeModal('modal-subject')"><i data-lucide="x" class="text-gray-500"></i></button>
+            </div>
+            <div class="space-y-4">
+                <input type="hidden" id="input-sub-id">
+                <input type="text" id="input-sub-name" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none" placeholder="নাম">
+                <input type="text" id="input-sub-desc" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none" placeholder="বিবরণ (অপশনাল)">
+                <div id="modal-group-select-wrapper" class="hidden">
+                    <select id="input-sub-group" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                        <option value="common">আবশ্যিক (Common)</option><option value="science">বিজ্ঞান</option><option value="arts">মানবিক</option><option value="commerce">ব্যবসায় শিক্ষা</option>
+                    </select>
+                </div>
+                <label class="flex items-center gap-2"><input type="checkbox" id="input-sub-optional" class="rounded text-indigo-600"><span class="text-sm text-gray-700 dark:text-gray-300">ঐচ্ছিক বিষয়?</span></label>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal('modal-subject')" class="px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-lg">বাতিল</button>
+                    <button onclick="saveSubject()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">সংরক্ষণ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Import Modal -->
+    <div id="modal-bulk-import" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-lg rounded-xl shadow-2xl p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-bulk-title" class="text-xl font-bold dark:text-white">বাল্ক ইম্পোর্ট</h3>
+                <button onclick="closeModal('modal-bulk-import')"><i data-lucide="x" class="text-gray-500"></i></button>
+            </div>
+            <div id="bulk-import-controls" class="flex items-center gap-2 mb-3 bg-indigo-50 dark:bg-gray-800 p-2 rounded-lg">
+                <input type="checkbox" id="bulk-include-chapters" class="h-4 w-4">
+                <label for="bulk-include-chapters" class="text-sm font-medium dark:text-gray-300">সূচিপত্র সহ (Advanced)</label>
+            </div>
+            <p id="bulk-import-help" class="text-xs text-gray-500 mb-2">ফরম্যাট: *বিষয়, **অপ্রয়োজনীয়, !1বিজ্ঞান, !1*ঐচ্ছিক</p>
+            <textarea id="bulk-import-text" class="w-full h-48 p-3 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono text-sm outline-none" placeholder="*বাংলা&#10;**সংগীত&#10;!1পদার্থবিজ্ঞান&#10;!1*উচ্চতর গণিত&#10;!12*কৃষিশিক্ষা"></textarea>
+            <div class="flex justify-end gap-2 mt-4">
+                <button id="btn-bulk-process" onclick="processBulkImport()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">ইম্পোর্ট করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Chapter Modal -->
+    <div id="modal-add-chapter" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-sm rounded-xl shadow-2xl p-6">
+            <h3 class="text-xl font-bold dark:text-white mb-4">নতুন অধ্যায়</h3>
+            <input type="text" id="input-chap-name" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none" placeholder="নাম">
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="closeModal('modal-add-chapter')" class="px-4 py-2 text-gray-500">বাতিল</button>
+                <button onclick="saveNewChapter()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">সংরক্ষণ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT EDIT MODALS -->
+
+    <!-- Edit Text/Markdown Modal (UPDATED: With Image Tool) -->
+    <div id="modal-edit-text" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-4xl h-[85vh] rounded-xl shadow-2xl p-6 flex flex-col">
+            <div class="flex justify-between items-center mb-4 flex-none">
+                <h3 class="text-xl font-bold dark:text-white">ডিজিটাল পাঠ এডিট (Markdown)</h3>
+                <button onclick="closeModal('modal-edit-text')"><i data-lucide="x" class="text-gray-500"></i></button>
+            </div>
+            
+            <!-- Editor Toolbar -->
+            <div class="flex-none flex flex-wrap gap-2 mb-2 p-2 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                <button onclick="insertMarkdown('**', '**')" class="toolbar-btn text-gray-700 dark:text-gray-300" title="Bold">B</button>
+                <button onclick="insertMarkdown('*', '*')" class="toolbar-btn text-gray-700 dark:text-gray-300 italic" title="Italic">I</button>
+                <div class="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-1"></div>
+                <button onclick="insertMarkdown('# ', '')" class="toolbar-btn text-gray-700 dark:text-gray-300" title="H1">H1</button>
+                <button onclick="insertMarkdown('## ', '')" class="toolbar-btn text-gray-700 dark:text-gray-300" title="H2">H2</button>
+                <button onclick="insertMarkdown('### ', '')" class="toolbar-btn text-gray-700 dark:text-gray-300" title="H3">H3</button>
+                <div class="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-1"></div>
+                <button onclick="insertMarkdown('- ', '')" class="toolbar-btn text-gray-700 dark:text-gray-300" title="List"><i data-lucide="list" class="h-4 w-4"></i></button>
+                <button onclick="insertMarkdown('`', '`')" class="toolbar-btn text-gray-700 dark:text-gray-300" title="Code"><i data-lucide="code" class="h-4 w-4"></i></button>
+                <div class="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-1"></div>
+                <button onclick="openInsertImageModal()" class="toolbar-btn bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300" title="Insert Image Layout"><i data-lucide="image-plus" class="h-4 w-4 inline mr-1"></i> ছবি যুক্ত করুন</button>
+                <button onclick="insertMarkdown('[', '](url)')" class="toolbar-btn text-gray-700 dark:text-gray-300" title="Link"><i data-lucide="link" class="h-4 w-4"></i></button>
+            </div>
+
+            <div class="flex-grow flex flex-col md:flex-row gap-4 h-full overflow-hidden">
+                <textarea id="input-content-text" class="w-full md:w-1/2 h-full p-4 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono text-sm outline-none resize-none focus:ring-2 focus:ring-indigo-500" placeholder="# শিরোনাম&#10;**বোল্ড টেক্সট**&#10;- তালিকা ১&#10;- তালিকা ২"></textarea>
+                <div class="hidden md:block w-1/2 h-full border rounded-lg p-4 overflow-y-auto bg-gray-50 dark:bg-gray-800/50 prose dark:prose-invert" id="preview-content-text">
+                    <p class="text-gray-400 text-center mt-10">Preview</p>
+                </div>
+            </div>
+            <div class="flex-none flex justify-end gap-2 mt-4">
+                <button onclick="saveContentText()" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">সংরক্ষণ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INSERT IMAGE LAYOUT MODAL (NEW) -->
+    <div id="modal-insert-image" class="modal opacity-0 pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-lg rounded-xl shadow-2xl p-6">
+            <h3 class="text-xl font-bold dark:text-white mb-4">ছবির লেআউট নির্বাচন করুন</h3>
+            
+            <!-- Tabs -->
+            <div class="flex gap-2 mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">
+                <button onclick="toggleImageLayoutInputs('float')" id="btn-layout-float" class="px-3 py-1 text-sm font-medium rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300 transition">Text Wrap</button>
+                <button onclick="toggleImageLayoutInputs('center')" id="btn-layout-center" class="px-3 py-1 text-sm font-medium rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition">Center Block</button>
+                <button onclick="toggleImageLayoutInputs('grid')" id="btn-layout-grid" class="px-3 py-1 text-sm font-medium rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition">Gallery Grid</button>
+            </div>
+
+            <!-- Float Inputs -->
+            <div id="layout-inputs-float" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="img-float-dir" class="px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                        <option value="right">ডান দিকে (Right)</option>
+                        <option value="left">বাম দিকে (Left)</option>
+                    </select>
+                    <select id="img-float-size" class="px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                        <option value="w-1/2 md:w-1/3">মাঝারি (33%)</option>
+                        <option value="w-1/2 md:w-1/4">ছোট (25%)</option>
+                        <option value="w-1/2">বড় (50%)</option>
+                    </select>
+                </div>
+                <input type="text" id="img-float-url" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="ছবির লিংক (URL)">
+                <input type="text" id="img-float-cap" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="ক্যাপশন (ঐচ্ছিক)">
+            </div>
+
+            <!-- Center Inputs -->
+            <div id="layout-inputs-center" class="space-y-3 hidden">
+                <input type="text" id="img-center-url" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="ছবির লিংক (URL)">
+                <input type="text" id="img-center-cap" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="ক্যাপশন">
+            </div>
+
+            <!-- Grid Inputs -->
+            <div id="layout-inputs-grid" class="space-y-3 hidden">
+                <p class="text-xs text-gray-500">দুটি ছবি পাশাপাশি দেখাবে (মোবাইলে উপর-নিচ)</p>
+                <div class="grid grid-cols-1 gap-3 border p-2 rounded border-dashed border-gray-300 dark:border-gray-700">
+                    <input type="text" id="img-grid-url1" class="w-full px-3 py-1 border rounded text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="১ম ছবির লিংক">
+                    <input type="text" id="img-grid-cap1" class="w-full px-3 py-1 border rounded text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="১ম ক্যাপশন">
+                </div>
+                <div class="grid grid-cols-1 gap-3 border p-2 rounded border-dashed border-gray-300 dark:border-gray-700">
+                    <input type="text" id="img-grid-url2" class="w-full px-3 py-1 border rounded text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="২য় ছবির লিংক">
+                    <input type="text" id="img-grid-cap2" class="w-full px-3 py-1 border rounded text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="২য় ক্যাপশন">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeModal('modal-insert-image')" class="px-4 py-2 text-gray-500">বাতিল</button>
+                <button onclick="insertImageHtml()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">যুক্ত করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit PDF Modal (UPDATED: Multi-PDF) -->
+    <div id="modal-edit-pdf" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-lg rounded-xl shadow-2xl p-6">
+            <h3 class="text-xl font-bold dark:text-white mb-4">PDF লাইব্রেরি ম্যানেজমেন্ট</h3>
+            
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="input-pdf-title" class="w-1/3 px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none" placeholder="শিরোনাম (e.g., Guide)">
+                <input type="text" id="input-pdf-url" class="flex-grow px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none" placeholder="Link (Google Drive/Web)">
+                <button onclick="addPdfResource()" class="bg-indigo-600 text-white px-3 py-2 rounded-lg hover:bg-indigo-700">Add</button>
+            </div>
+
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 h-48 overflow-y-auto p-2" id="pdf-manage-list">
+                <!-- List will be here -->
+            </div>
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="closeModal('modal-edit-pdf')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg">বন্ধ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Video Modal -->
+    <div id="modal-edit-video" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-md rounded-xl shadow-2xl p-6">
+            <h3 class="text-xl font-bold dark:text-white mb-4">নতুন ভিডিও লিংক</h3>
+            <input type="text" id="input-video-title" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none mb-3" placeholder="ভিডিও শিরোনাম">
+            <input type="text" id="input-video-url" class="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none mb-2" placeholder="Video Link or Embed Code">
+            <p class="text-xs text-gray-500 mb-4">ইউটিউব লিংক বা &lt;iframe&gt; এমবেড কোড দিন।</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-edit-video')" class="px-4 py-2 text-gray-500">বাতিল</button>
+                <button onclick="addVideo()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">যুক্ত করুন</button>
+            </div>
+            <div id="video-list-manage" class="mt-4 max-h-40 overflow-y-auto border-t pt-2">
+                <!-- List of existing videos to delete will go here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Q&A Modal -->
+    <div id="modal-edit-qna" class="modal opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-lg rounded-xl shadow-2xl p-6">
+            <h3 class="text-xl font-bold dark:text-white mb-4">প্রশ্ন ও উত্তর / লিংক</h3>
+            <textarea id="input-qna-q" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none mb-2 font-bold" rows="2" placeholder="প্রশ্ন বা শিরোনাম..."></textarea>
+            <textarea id="input-qna-a" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white outline-none mb-4" rows="4" placeholder="উত্তর বা লিংক..."></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-edit-qna')" class="px-4 py-2 text-gray-500">বাতিল</button>
+                <button onclick="addQna()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">যুক্ত করুন</button>
+            </div>
+             <div id="qna-list-manage" class="mt-4 max-h-40 overflow-y-auto border-t pt-2 space-y-2">
+                <!-- Manage existing QnA -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="modal-stats" class="modal opacity-0 pointer-events-none fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm" style="z-index:9998">
+        <div class="bg-white dark:bg-gray-900 w-11/12 max-w-6xl rounded-xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="h-6 w-6 text-purple-600"></i>
+                    পড়াশোনার পরিসংখ্যান
+                </h3>
+                <button onclick="closeModal('modal-stats')" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+            <div id="stats-modal-content">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+
